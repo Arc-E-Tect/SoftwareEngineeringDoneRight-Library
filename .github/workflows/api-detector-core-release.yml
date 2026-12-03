@@ -32,7 +32,7 @@ on:
 # ---------------------------------------------------------------------------
 concurrency:
   group: api-detector-core-release
-  cancel-in-progress: false
+  queue: max
 
 permissions:
   contents: read
@@ -110,6 +110,7 @@ jobs:
     if: ${{ needs.Calculate-Version.outputs.next_version_empty == 'false' }}
     uses: ./.github/workflows/semantic-version-apply.yml
     with:
+      expected_version: ${{ needs.Calculate-Version.outputs.next_version }}
       project_dir: api-detector-core
     secrets:
       sem_rel_token_token: ${{ secrets.SEMANTIC_RELEASE_TOKEN }}
@@ -172,6 +173,9 @@ jobs:
           JRELEASER_GPG_PUBLIC_KEY: ${{ secrets.SIGNING_PUBLIC_KEY }}
 
   Update-README:
+    concurrency:
+      group: release-git-writes-${{ github.ref }}
+      queue: max
     name: Update README version
     needs: [Calculate-Version, Publish]
     if: ${{ needs.Calculate-Version.outputs.next_version_empty == 'false' }}
@@ -211,7 +215,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add api-detector-core/README.adoc
           git diff --cached --quiet || git commit -m "docs(api-detector-core): update README version to ${{ env.VERSION }} [skip ci]"
-          git push
+          bash ./release/push-readme.sh
 
   Determine-Release-Type:
     needs: [Calculate-Version]
