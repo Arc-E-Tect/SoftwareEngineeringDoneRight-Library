@@ -33,6 +33,11 @@ Checks a feature branch's pull-request state with GitHub CLI and blocks a push w
 - [GitHub CLI](https://cli.github.com/) for the pull-request state check
 - [actionlint](https://github.com/rhysd/actionlint) when committing a workflow
 
+The release workflows use `concurrency.queue: max`. Until actionlint includes
+support for this field, build it from the pinned upstream revision
+`644076a59742c2d1540ebd4686eab3c308f0e562` (rhysd/actionlint#654) and put
+that binary on `PATH` when running the hook.
+
 ## Bypassing hooks
 
 `git commit --no-verify` and `git push --no-verify` bypass local hooks. Use them only for an explicit, documented, reviewed exception. They do not bypass GitHub server-side protection.
