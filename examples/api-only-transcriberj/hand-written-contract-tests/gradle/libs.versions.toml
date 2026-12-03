@@ -7,9 +7,9 @@ spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
 
 [versions]
 
-api-only-transcriberj = "0.19.0"
-api-only-transcriberj-restdocs = "0.5.0"
-spring-boot = "4.1.2"
+api-only-transcriberj = "0.21.0"
+api-only-transcriberj-restdocs = "0.5.1"
+spring-boot = "4.2.0"
 
 [libraries]
 
