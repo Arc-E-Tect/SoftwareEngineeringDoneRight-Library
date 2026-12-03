@@ -1,3 +1,15 @@
+## [0.3.1](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/compare/api-only-transcriberj-wiremock-v0.3.0...api-only-transcriberj-wiremock-v0.3.1) (2026-12-03)
+
+
+### 📝 Documentation
+
+* **api-only-transcriberj-wiremock:** update README version to 0.3.0 [skip ci] ([794b688](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/commit/794b688686a0402c082f863ae2e729191796034c))
+
+
+### 🔧 Misc
+
+* dependency updates for Library projects ([#134](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/134)) ([ee42873](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/commit/ee42873b2101ad427930d808a780fd75a0de8710)), closes [#134](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/134)
+
 # [0.3.0](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/compare/api-only-transcriberj-wiremock-v0.2.1...api-only-transcriberj-wiremock-v0.3.0) (2026-11-26)
 
 
