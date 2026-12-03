@@ -1,3 +1,16 @@
+## [2.0.1](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/compare/api-only-transcriberj-microcks-v2.0.0...api-only-transcriberj-microcks-v2.0.1) (2026-12-03)
+
+
+### 📝 Documentation
+
+* **api-only-transcriberj-microcks:** update README version to 2.0.0 [skip ci] ([dda2177](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/commit/dda217785c733084a9d7aee07cd82bf2c140d8f8))
+
+
+### 🔧 Misc
+
+* dependency updates for Library projects ([#124](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/124)) ([fc0e8b5](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/commit/fc0e8b58a4d4170ba104ee590b41f50f62588995)), closes [#124](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/124)
+* dependency updates for Library projects ([#134](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/134)) ([ee42873](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/commit/ee42873b2101ad427930d808a780fd75a0de8710)), closes [#134](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/134)
+
 ## [1.3.4](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/compare/api-only-transcriberj-microcks-v1.3.3...api-only-transcriberj-microcks-v1.3.4) (2026-10-04)
 
 
