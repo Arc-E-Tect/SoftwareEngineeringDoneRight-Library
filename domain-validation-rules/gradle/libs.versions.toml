@@ -12,7 +12,7 @@ jreleaser-iff = "1.27.0"
 archunit-junit5-iff = "1.5.1"
 junit-jupiter-iff = "6.1.3"
 junit-platform-iff = "6.1.3"
-spring-iff = "7.0.10"
+spring-iff = "7.1.0"
 
 [libraries]
 
@@ -21,3 +21,4 @@ junit-jupiter-iff = { module = "org.junit.jupiter:junit-jupiter", version.ref = 
 junit-platform-launcher-iff = { module = "org.junit.platform:junit-platform-launcher", version.ref = "junit-platform-iff" }
 spring-context-iff = { module = "org.springframework:spring-context", version.ref = "spring-iff" }
 spring-web-iff = { module = "org.springframework:spring-web", version.ref = "spring-iff" }
+
