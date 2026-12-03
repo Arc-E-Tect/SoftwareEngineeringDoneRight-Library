@@ -1,3 +1,10 @@
+## [1.0.6](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/compare/hexagonal-spring-rules-v1.0.5...hexagonal-spring-rules-v1.0.6) (2026-12-03)
+
+
+### 🔧 Misc
+
+* dependency updates for Library projects ([#134](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/134)) ([ee42873](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/commit/ee42873b2101ad427930d808a780fd75a0de8710)), closes [#134](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/134)
+
 ## [1.0.5](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/compare/hexagonal-spring-rules-v1.0.4...hexagonal-spring-rules-v1.0.5) (2026-11-19)
 
 
