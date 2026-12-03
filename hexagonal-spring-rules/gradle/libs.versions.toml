@@ -17,7 +17,7 @@ archunit-junit5-iff = "1.5.1"
 junit-jupiter-iff = "6.1.3"
 junit-platform-iff = "6.1.3"
 assertj-core-iff = "3.27.7"
-spring-context-iff = "7.0.10"
+spring-context-iff = "7.1.0"
 sedr-library-iff = "0.3.4"
 
 [libraries]
