@@ -65,6 +65,16 @@ Run `./gradlew` from *within* a project's directory, not from the repository roo
 |Runnable example of everything the API-Only TranscriberJ and its REST Docs and WireMock emitters generate: contract tests run against the real service and against a WireMock double, their fixtures, the stubs as an archive and a Docker image, and published documentation from a documentation test suite.
 |===
 
+== GitHub Actions Gradle cache
+
+Gradle workflows restore cached dependencies and build state using `gradle/actions/setup-gradle`.
+Push, scheduled, and manually dispatched runs can save updated caches; other events use the cache read-only.
+Workflows can reuse caches from the same branch and from the default branch, but GitHub does not share a branch's caches with sibling branches.
+New or uncached dependencies still need to be downloaded.
+
+The repository's GitHub Actions cache retention limit is configured to 30 days.
+The 10 GB repository storage limit can cause older entries to be evicted sooner.
+
 == sedr-library
 include::sedr-library/README.adoc[tag=root,leveloffset=+1]
 
