@@ -1,3 +1,10 @@
+## [0.5.2](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/compare/api-only-transcriberj-restdocs-v0.5.1...api-only-transcriberj-restdocs-v0.5.2) (2026-12-03)
+
+
+### 🔧 Misc
+
+* dependency updates for Library projects ([#134](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/134)) ([ee42873](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/commit/ee42873b2101ad427930d808a780fd75a0de8710)), closes [#134](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/134)
+
 ## [0.5.1](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/compare/api-only-transcriberj-restdocs-v0.5.0...api-only-transcriberj-restdocs-v0.5.1) (2026-11-19)
 
 
