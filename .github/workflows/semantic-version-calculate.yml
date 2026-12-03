@@ -103,19 +103,9 @@ jobs:
           CURRENT_VERSION=$(echo "$OUTPUT" | grep -oiP '(?:Found git tag|last release|Published release|Current release)\s+v?\K[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.]+)?' | head -1)
           NEXT_VERSION=$(echo "$OUTPUT" | grep -oiP '(?:the next release version is|would publish release|publishing release)\s+v?\K[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.]+)?' | head -1)
           
-          # Fallback: check git tags directly (more reliable than parsing output)
+          # Fallback to the current project's reachable tags, not another project's tag.
           if [ -z "$CURRENT_VERSION" ]; then
-            CURRENT_VERSION=$(git describe --tags --abbrev=0 2>/dev/null | sed 's/^v//' || echo "")
-          fi
-          
-          # If still empty, try extracting from any line containing version numbers (exclude semantic-release version itself)
-          if [ -z "$CURRENT_VERSION" ]; then
-            CURRENT_VERSION=$(echo "$OUTPUT" | grep -v "Running semantic-release version" | grep -oP 'v?[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.]+)?' | head -1)
-          fi
-          
-          # Final fallback
-          if [ -z "$CURRENT_VERSION" ]; then
-            CURRENT_VERSION="0.0.0"
+            CURRENT_VERSION=$(node "$GITHUB_WORKSPACE/release/current-version.js")
           fi
           
           echo "current version: ${CURRENT_VERSION}"
