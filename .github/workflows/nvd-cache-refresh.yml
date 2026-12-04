@@ -119,6 +119,9 @@ jobs:
   Security-Scan-Spring-Rules:
     name: Vulnerability Scan - Architecture Validator Spring Rules
     needs: Read-Version-Spring-Rules
+    permissions:
+      contents: read
+      packages: read
     uses: ./.github/workflows/security-scan.yml
     with:
       project_name: 'hexagonal-spring-rules'
@@ -151,6 +154,9 @@ jobs:
   Security-Scan-Sedr-Library:
     name: Vulnerability Scan - SEDR Library
     needs: Read-Version-Sedr-Library
+    permissions:
+      contents: read
+      packages: read
     uses: ./.github/workflows/security-scan.yml
     with:
       project_name: 'sedr-library'
@@ -183,6 +189,9 @@ jobs:
   Security-Scan-Api-Detector-Core:
     name: Vulnerability Scan - API Detector Core
     needs: Read-Version-Api-Detector-Core
+    permissions:
+      contents: read
+      packages: read
     uses: ./.github/workflows/security-scan.yml
     with:
       project_name: 'api-detector-core'
@@ -215,6 +224,9 @@ jobs:
   Security-Scan-Dsl-Updater-Core:
     name: Vulnerability Scan - DSL Updater Core
     needs: Read-Version-Dsl-Updater-Core
+    permissions:
+      contents: read
+      packages: read
     uses: ./.github/workflows/security-scan.yml
     with:
       project_name: 'dsl-updater-core'
@@ -247,6 +259,9 @@ jobs:
   Security-Scan-Api-Only-TranscriberJ-RestDocs:
     name: Vulnerability Scan - API-Only TranscriberJ REST Docs Emitter
     needs: Read-Version-Api-Only-TranscriberJ-RestDocs
+    permissions:
+      contents: read
+      packages: read
     uses: ./.github/workflows/security-scan.yml
     with:
       project_name: 'api-only-transcriberj-restdocs'
@@ -279,6 +294,9 @@ jobs:
   Security-Scan-Api-Only-TranscriberJ-Microcks:
     name: Vulnerability Scan - API-Only TranscriberJ Microcks Emitter
     needs: Read-Version-Api-Only-TranscriberJ-Microcks
+    permissions:
+      contents: read
+      packages: read
     uses: ./.github/workflows/security-scan.yml
     with:
       project_name: 'api-only-transcriberj-microcks'
@@ -311,6 +329,9 @@ jobs:
   Security-Scan-Api-Only-TranscriberJ-WireMock:
     name: Vulnerability Scan - API-Only TranscriberJ WireMock Emitter
     needs: Read-Version-Api-Only-TranscriberJ-WireMock
+    permissions:
+      contents: read
+      packages: read
     uses: ./.github/workflows/security-scan.yml
     with:
       project_name: 'api-only-transcriberj-wiremock'
