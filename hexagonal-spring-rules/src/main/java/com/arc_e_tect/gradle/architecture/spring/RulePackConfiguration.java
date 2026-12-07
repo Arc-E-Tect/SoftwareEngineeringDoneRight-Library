@@ -28,6 +28,10 @@ import java.util.stream.Stream;
  *   <li>{@code architectureValidator.frameworkDenylistPackages} - Comma-separated denylisted framework packages</li>
  *   <li>{@code architectureValidator.rules.disabled} - Comma-separated rule identifiers to skip</li>
  *   <li>{@code architectureValidator.namingConventions.enabled} - Enables optional naming convention rules</li>
+ *   <li>{@code architectureValidator.namingConventions.configurationSuffixes} - Comma-separated suffixes for
+ *       configuration (wiring) classes; defaults to {@code Configuration}</li>
+ *   <li>{@code architectureValidator.namingConventions.configurationPropertiesSuffixes} - Comma-separated suffixes
+ *       for configuration-properties classes; defaults to {@code Properties}</li>
  * </ul>
  *
  * @since 0.4.0
@@ -76,12 +80,58 @@ final class RulePackConfiguration {
         return packages("architectureValidator.configurationPackages");
     }
 
+    /**
+     * Configuration packages, falling back to the Architecture Validator plugin's default.
+     *
+     * <p>Rules that exempt the composition root use this instead of {@link #configurationPackages()}.
+     * When {@code architectureValidator.configurationPackages} is absent or blank (an older plugin or a
+     * custom runner), this returns the plugin's convention, {@code ..configuration..}, so the rule does
+     * not flag the configuration classes it is meant to exempt.
+     *
+     * @return the configured packages, never empty
+     * @since 2.0.0
+     */
+    static String[] configurationPackagesOrDefault() {
+        String[] configured = configurationPackages();
+        return configured.length == 0 ? new String[] {"..configuration.."} : configured;
+    }
+
     static boolean isRuleDisabled(String ruleId) {
         return disabledRules().contains(ruleId);
     }
 
     static boolean namingConventionsEnabled() {
         return Boolean.parseBoolean(property("architectureValidator.namingConventions.enabled", "false"));
+    }
+
+    /**
+     * Suffixes a configuration (wiring) class must end with.
+     *
+     * <p>Read from {@code architectureValidator.namingConventions.configurationSuffixes}. When the
+     * property is absent (an Architecture Validator plugin that predates the composition-root naming
+     * roles) or blank, this falls back to the plugin's default, {@code Configuration}. The plugin
+     * rejects an empty suffix list, so a blank value is never a deliberate "no suffixes".
+     *
+     * @return the configured suffixes, never empty
+     * @since 2.0.0
+     */
+    static List<String> configurationSuffixes() {
+        return suffixes("architectureValidator.namingConventions.configurationSuffixes", "Configuration");
+    }
+
+    /**
+     * Suffixes a configuration-properties class must end with.
+     *
+     * <p>Read from {@code architectureValidator.namingConventions.configurationPropertiesSuffixes}. When
+     * the property is absent (an Architecture Validator plugin that predates the composition-root naming
+     * roles) or blank, this falls back to the plugin's default, {@code Properties}. The plugin rejects an
+     * empty suffix list, so a blank value is never a deliberate "no suffixes".
+     *
+     * @return the configured suffixes, never empty
+     * @since 2.0.0
+     */
+    static List<String> configurationPropertiesSuffixes() {
+        return suffixes("architectureValidator.namingConventions.configurationPropertiesSuffixes", "Properties");
     }
 
     static void requireConfigured() {
@@ -111,6 +161,11 @@ final class RulePackConfiguration {
                 .filter(value -> !value.isEmpty())
                 .collect(Collectors.toList());
         return values.toArray(new String[0]);
+    }
+
+    private static List<String> suffixes(String key, String defaultSuffix) {
+        List<String> values = Arrays.asList(packages(key));
+        return values.isEmpty() ? List.of(defaultSuffix) : List.copyOf(values);
     }
 
     private static Set<String> disabledRules() {

@@ -74,7 +74,13 @@ ruleset itself, so this rule pack no longer duplicates them.
 |Class |Checks
 
 |`SpringHexagonalArchitectureTest`
-|Services do not access repositories directly (must go through an out-port), repositories are only reached through out-ports, and Spring components live in the expected Hexagonal layer. The framework-agnostic inbound-adapter boundary rule is provided by the Architecture Validator built-in Hexagonal rule pack.
+a|Services do not access repositories directly (must go through an out-port), repositories are only reached through out-ports, and Spring components live in the expected Hexagonal layer. The framework-agnostic inbound-adapter boundary rule is provided by the Architecture Validator built-in Hexagonal rule pack.
+
+`onlyConfigurationShouldDependOnConfigurationProperties`: no class outside the configuration packages depends on a class annotated with `@ConfigurationProperties`.
+A properties class is the composition root's view of external settings.
+An adapter that depends on it depends on the composition root and sees every setting in it, so configuration passes plain values into adapters instead.
+Classes nested in a properties class reside in the configuration packages and are exempt.
+The `@SpringBootApplication` class is not exempt: move `@EnableConfigurationProperties` to a configuration class, or use `@ConfigurationPropertiesScan`.
 
 |`DomainIsolationTest`
 |The application core (domain model and domain services) carries no Spring, persistence, or validation framework dependencies, and domain services stay free of Spring stereotypes.
@@ -92,7 +98,17 @@ ruleset itself, so this rule pack no longer duplicates them.
 |Classes in adapters, domain services, and domain model must not use field injection via `@Autowired`.
 
 |`NamingConventionTest`
-|Optional naming check enforcing a consistent suffix for Spring adapters (`@Repository` and controller stereotypes). In-port and domain-service naming conventions are checked by the built-in plugin ruleset instead.
+a|Optional naming checks, active only when `architectureValidator.namingConventions.enabled` is `true`.
+In-port and domain-service naming conventions are checked by the built-in plugin ruleset instead.
+
+* `adaptersShouldHaveConsistentSuffix`: Spring adapters (`@Repository` and controller stereotypes) use a role-aligned suffix.
+* `configurationClassesShouldHaveConfigurationSuffix`: classes directly annotated with `@Configuration` end with one of the configuration suffixes.
+The `@SpringBootApplication` class is only meta-annotated with `@Configuration` and is not matched.
+* `configurationPropertiesClassesShouldHavePropertiesSuffix`: classes annotated with `@ConfigurationProperties` end with one of the configuration-properties suffixes.
+
+The last two rules map the Spring annotations to the plugin's composition-root naming roles.
+The plugin's package rule accepts either suffix in the configuration package, while the annotation identifies the role precisely.
+Both rules can be skipped individually through `architectureValidator.rules.disabled`.
 |===
 
 == Architecture Validator Properties
@@ -123,6 +139,7 @@ The rules read package boundaries from system properties set by the Architecture
 
 |`architectureValidator.configurationPackages`
 |Comma-separated configuration packages (the only layer allowed to wire concrete domain-service implementations directly).
+`onlyConfigurationShouldDependOnConfigurationProperties` exempts these packages and falls back to `..configuration..` when the property is absent or blank.
 
 |`architectureValidator.rules.disabled`
 |Comma-separated rule identifiers to skip in the format `ClassSimpleName.methodName`.
@@ -130,6 +147,14 @@ Example: `DomainIsolationTest.domainServicesShouldNotCarrySpringStereotypes`.
 
 |`architectureValidator.namingConventions.enabled`
 |Boolean flag for optional naming convention rules; defaults to `false` and must be explicitly set to `true`.
+
+|`architectureValidator.namingConventions.configurationSuffixes`
+|Comma-separated suffixes for `@Configuration` classes.
+Defaults to `Configuration` when the property is absent or blank, for example with a plugin version that does not pass it.
+
+|`architectureValidator.namingConventions.configurationPropertiesSuffixes`
+|Comma-separated suffixes for `@ConfigurationProperties` classes.
+Defaults to `Properties` when the property is absent or blank, for example with a plugin version that does not pass it.
 |===
 
 == Example Project
