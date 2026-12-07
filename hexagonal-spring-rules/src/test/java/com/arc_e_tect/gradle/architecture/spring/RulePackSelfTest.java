@@ -279,6 +279,25 @@ class RulePackSelfTest {
     }
 
     @Test
+    void domainIsolationShouldPassFrameworkDependencyRuleWhenNoClassesResideInDomainPackages() {
+        // Regression test: this was the only rule in the pack without allowEmptyShould(true), so a
+        // project whose domain model and domain services packages contain no classes failed with
+        // ArchUnit's "failed to check any classes" error instead of passing, like every other rule.
+        configure(
+                COMPLIANT_BASE,
+                COMPLIANT_BASE + ".application.port.inbound..",
+                COMPLIANT_BASE + ".application.port.outbound..",
+                COMPLIANT_BASE + ".domain.nonexistent..",
+                COMPLIANT_BASE + ".adapters..",
+                COMPLIANT_BASE + ".application.nonexistent.."
+        );
+
+        DomainIsolationTest rules = new DomainIsolationTest();
+
+        assertDoesNotThrow(rules::coreApplicationLayerShouldHaveNoFrameworkDependencies);
+    }
+
+    @Test
     void domainIsolationShouldFailServiceStereotypeRuleWhenDomainServiceIsAnnotatedWithService() {
         configure(
                 DOMAIN_SERVICE_STEREOTYPE_BASE,
