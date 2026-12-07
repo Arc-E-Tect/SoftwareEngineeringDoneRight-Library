@@ -167,7 +167,8 @@ The following self-contained example projects demonstrate each rule-pack behavio
 * link:../examples/architecture-validator/hexagonal-spring-cycle-detection/[examples/architecture-validator/hexagonal-spring-cycle-detection/] demonstrates CycleFreedomTest detection of adapter-package cycles in nested base packages.
 * link:../examples/architecture-validator/hexagonal-spring-rules-disabled/[examples/architecture-validator/hexagonal-spring-rules-disabled/] demonstrates selective per-rule opt-out via architectureValidator.rulesDisabled.
 * link:../examples/architecture-validator/hexagonal-spring-field-injection/[examples/architecture-validator/hexagonal-spring-field-injection/] demonstrates DependencyInjectionStyleTest detection of @Autowired field injection.
-* link:../examples/architecture-validator/hexagonal-spring-naming-conventions/[examples/architecture-validator/hexagonal-spring-naming-conventions/] demonstrates opt-in NamingConventionTest failures for inconsistent suffixes.
+* link:../examples/architecture-validator/hexagonal-spring-naming-conventions/[examples/architecture-validator/hexagonal-spring-naming-conventions/] demonstrates opt-in NamingConventionTest failures for inconsistent adapter, configuration and configuration-properties suffixes.
+* link:../examples/architecture-validator/hexagonal-spring-configuration-properties/[examples/architecture-validator/hexagonal-spring-configuration-properties/] demonstrates that only configuration may depend on `@ConfigurationProperties` classes.
 
 Each example README contains runnable commands, expected violations, and remediation guidance.
 

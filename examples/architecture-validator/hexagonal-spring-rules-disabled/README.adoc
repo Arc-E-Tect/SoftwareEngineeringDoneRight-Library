@@ -2,8 +2,8 @@
 :toc: left
 
 This example demonstrates per-rule opt-out using `architectureValidator.rulesDisabled`.
-It intentionally introduces two violations of two different rules and disables only one of them, so the
-build still fails — proving the opt-out is selective, not a blanket "ignore everything" switch.
+It intentionally introduces violations of several rules and disables only some of them, so the build still fails.
+That proves the opt-out is selective, not a blanket "ignore everything" switch.
 
 == Files and Purpose
 
@@ -11,14 +11,14 @@ build still fails — proving the opt-out is selective, not a blanket "ignore ev
 |===
 |File |Purpose
 
-|`src/main/java/.../rulesdisabled/application/service/adapter/OrderService.java`
-|Annotated `@Service` and depends directly on a `@Repository` — both intentional violations (see below).
+|`src/main/java/.../rulesdisabled/application/domain/service/OrderService.java`
+|Domain service annotated with `@Service` that depends directly on a `@Repository`: both intentional violations (see below).
 
 |`src/main/java/.../rulesdisabled/adapter/persistence/OrderRepository.java`
 |Spring repository adapter reached directly by the service instead of through an outbound port.
 
 |`build.gradle`
-|Disables `DomainIsolationTest.applicationServicesShouldNotCarrySpringStereotypes` via `rulesDisabled`.
+|Disables the two rules that flag the `@Service` annotation via `rulesDisabled`.
 |===
 
 == Configuration
@@ -27,12 +27,15 @@ build still fails — proving the opt-out is selective, not a blanket "ignore ev
 ----
 architectureValidator {
     basePackage = 'com.arc_e_tect.example.spring.rulesdisabled'
-    rulesDisabled = ['DomainIsolationTest.applicationServicesShouldNotCarrySpringStereotypes'] // <1>
+    rulesDisabled = [ // <1>
+        'DomainIsolationTest.domainServicesShouldNotCarrySpringStereotypes',
+        'DomainIsolationTest.coreApplicationLayerShouldHaveNoFrameworkDependencies'
+    ]
     useBuiltInHexagonalRulePack = false
 }
 ----
-<1> Rule identifiers are `ClassSimpleName.methodName`, matching the `@Test` method names in
-`hexagonal-spring-rules`'s rule classes exactly.
+<1> Rule identifiers are `ClassSimpleName.methodName`, matching the `@Test` method names in `hexagonal-spring-rules`'s rule classes exactly.
+An identifier that matches no rule is ignored without a warning, so check the names against the rule pack's README.
 
 == Run
 
@@ -44,14 +47,14 @@ architectureValidator {
 
 == Expected violations
 
-`OrderService` carries `@Service` *and* depends directly on `OrderRepository`:
+`OrderService` is a domain service that carries `@Service` *and* depends directly on `OrderRepository`:
 
 [source,java]
 ----
-@Service
+@Service // <1>
 public class OrderService implements OrderUseCase {
 
-    private final OrderRepository repository; // <1>
+    private final OrderRepository repository; // <2>
 
     public OrderService(OrderRepository repository) {
         this.repository = repository;
@@ -59,18 +62,24 @@ public class OrderService implements OrderUseCase {
     ...
 }
 ----
-<1> Direct dependency on an adapter-layer `@Repository`, bypassing an outbound port.
+<1> A Spring stereotype on a domain service.
+<2> Direct dependency on an adapter-layer `@Repository`, bypassing an outbound port.
 
-This is structurally two separate violations:
+The `@Service` annotation is flagged by two rules, because the annotation is itself a dependency on Spring:
 
-* `DomainIsolationTest.applicationServicesShouldNotCarrySpringStereotypes` — flags the `@Service`
-  annotation itself. This is the one disabled via `rulesDisabled`, so it's reported as *SKIPPED*, not
-  passed and not absent.
-* `SpringHexagonalArchitectureTest.servicesShouldNotAccessRepositoriesDirectly` — flags the direct
-  `OrderRepository` dependency. This one stays enabled and *fails* the build.
+* `DomainIsolationTest.domainServicesShouldNotCarrySpringStereotypes` flags the stereotype.
+* `DomainIsolationTest.coreApplicationLayerShouldHaveNoFrameworkDependencies` flags the dependency on `org.springframework`.
 
-All other enabled rule classes pass for this fixture — only the one deliberately-left-enabled violation
-should be red.
+Both are disabled via `rulesDisabled`, so they are reported as *SKIPPED*: not passed and not absent.
+This models a team that deliberately keeps `@Service` on its domain services.
+Be aware that disabling `coreApplicationLayerShouldHaveNoFrameworkDependencies` also hides every other framework dependency in the domain model and domain services.
+
+The direct repository access stays enabled and fails the build, reported by two rules:
+
+* `SpringHexagonalArchitectureTest.servicesShouldNotAccessRepositoriesDirectly` flags the `@Service` class depending on an adapter package.
+* `SpringHexagonalArchitectureTest.repositoriesShouldOnlyBeAccessedViaOutPorts` flags the `@Repository` being accessed from outside the out-port, adapter and configuration packages.
+
+All other enabled rules pass for this example.
 
 == Reports
 
@@ -79,6 +88,6 @@ The XML report is under `build/reports/architecture-validator/xml/`.
 
 == Fix
 
-Remove direct service-to-repository coupling by introducing an outbound port, and remove the `rulesDisabled`
-override once the project is aligned with the architecture rules — `rulesDisabled` is meant as a deliberate,
-temporary or team-specific exception, not a permanent way to silence a rule you plan to leave violated.
+Remove the direct service-to-repository coupling by introducing an outbound port that the repository adapter implements.
+Remove the `rulesDisabled` override once the project is aligned with the architecture rules.
+`rulesDisabled` is meant as a deliberate, temporary or team-specific exception, not as a permanent way to silence a rule you plan to leave violated.

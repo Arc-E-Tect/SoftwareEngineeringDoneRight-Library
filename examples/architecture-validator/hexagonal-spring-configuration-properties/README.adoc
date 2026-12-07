@@ -1,0 +1,111 @@
+= Hexagonal Spring Configuration Properties Example
+:toc: left
+
+This example demonstrates the rule `SpringHexagonalArchitectureTest.onlyConfigurationShouldDependOnConfigurationProperties`.
+It intentionally passes a `@ConfigurationProperties` class into an outbound adapter, instead of the plain value the adapter needs.
+
+A properties class is the composition root's view of external settings.
+An adapter that depends on it depends on the composition root, which points the dependency the wrong way.
+The adapter also sees every setting in that class, while it needs only one.
+Configuration passes plain values into adapters instead.
+
+The rule is always on: adding the rule pack dependency is enough.
+
+== Files and Purpose
+
+[cols="1,2"]
+|===
+|File |Purpose
+
+|`src/main/java/.../configurationproperties/adapter/persistence/OrderRepositoryAdapter.java`
+|Outbound adapter that takes `OrderProperties` in its constructor, to trigger the rule.
+
+|`src/main/java/.../configurationproperties/configuration/OrderProperties.java`
+|Configuration-properties class with two settings, of which the adapter needs one.
+
+|`src/main/java/.../configurationproperties/configuration/ApplicationConfiguration.java`
+|The composition root, which reads `OrderProperties` and wires the adapter and the service.
+
+|`src/main/java/.../configurationproperties/OrderApplication.java`
+|Main class that registers the properties classes with `@ConfigurationPropertiesScan`, without referencing them.
+|===
+
+== Configuration
+
+[source,groovy]
+----
+architectureValidator {
+    basePackage = 'com.arc_e_tect.example.spring.configurationproperties'
+    useBuiltInHexagonalRulePack = false
+}
+----
+
+The rule exempts the configuration packages, which default to `..configuration..`.
+When the plugin does not pass them, the rule pack falls back to the same default.
+
+== Run
+
+[source,bash]
+----
+./gradlew build
+./gradlew testArchitecture
+----
+
+== Expected violations
+
+`OrderRepositoryAdapter` takes the whole properties class:
+
+[source,java]
+----
+public class OrderRepositoryAdapter implements OrderPort {
+
+    private final int maximumOpenOrders;
+
+    public OrderRepositoryAdapter(OrderProperties orderProperties) { // <1>
+        this.maximumOpenOrders = orderProperties.maximumOpenOrders();
+    }
+    ...
+}
+----
+<1> The constructor parameter and the call to `maximumOpenOrders()` are both dependencies on the properties class.
+
+`SpringHexagonalArchitectureTest.onlyConfigurationShouldDependOnConfigurationProperties` fails, naming the adapter's constructor and the properties class.
+`ApplicationConfiguration` also depends on `OrderProperties`, but it resides in the configuration package and is exempt.
+
+== Reports
+
+The Gradle HTML report is under `build/reports/architecture-validator/html/`.
+The XML report is under `build/reports/architecture-validator/xml/`.
+
+== Fix
+
+Let the configuration read the properties and pass the plain value into the adapter:
+
+[source,java]
+----
+public class OrderRepositoryAdapter implements OrderPort {
+
+    private final int maximumOpenOrders;
+
+    public OrderRepositoryAdapter(int maximumOpenOrders) {
+        this.maximumOpenOrders = maximumOpenOrders;
+    }
+    ...
+}
+
+@Configuration
+public class ApplicationConfiguration {
+
+    @Bean
+    OrderPort orderPort(OrderProperties orderProperties) {
+        return new OrderRepositoryAdapter(orderProperties.maximumOpenOrders());
+    }
+    ...
+}
+----
+
+The same applies to the main class.
+The `@SpringBootApplication` class usually resides outside the configuration packages, so `@EnableConfigurationProperties(OrderProperties.class)` on the main class violates the rule as well.
+Use `@ConfigurationPropertiesScan`, as this example does, or move `@EnableConfigurationProperties` to a configuration class.
+
+To skip the rule, add `SpringHexagonalArchitectureTest.onlyConfigurationShouldDependOnConfigurationProperties` to `rulesDisabled`.

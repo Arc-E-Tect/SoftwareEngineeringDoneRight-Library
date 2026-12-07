@@ -1,7 +1,7 @@
 package com.arc_e_tect.example.spring.cycledetection.adapter.persistence;
 
 import com.arc_e_tect.example.spring.cycledetection.adapter.notification.OrderNotifier;
-import com.arc_e_tect.example.spring.cycledetection.application.domain.Order;
+import com.arc_e_tect.example.spring.cycledetection.application.domain.model.Order;
 import com.arc_e_tect.example.spring.cycledetection.application.port.outbound.OrderPort;
 import org.springframework.stereotype.Repository;
 

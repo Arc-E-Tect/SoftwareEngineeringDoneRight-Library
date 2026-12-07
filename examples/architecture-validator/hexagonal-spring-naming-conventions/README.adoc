@@ -2,10 +2,14 @@
 :toc: left
 
 This example demonstrates the opt-in naming convention rules from `NamingConventionTest`.
-It intentionally uses non-compliant suffixes for an in-port, an out-port, and a repository adapter.
+It intentionally uses non-compliant names for a repository adapter, a configuration class and a configuration-properties class.
 
-`NamingConventionTest` is disabled by default — unlike the other example projects in this repository, simply
-adding the rule pack dependency is not enough here. It must be explicitly turned on.
+`NamingConventionTest` is disabled by default.
+Unlike the other example projects in this repository, adding the rule pack dependency is not enough here: it must be turned on explicitly.
+
+The rule pack only checks names that a Spring annotation identifies.
+Framework-agnostic naming conventions, such as the suffixes of in-ports and domain services, are checked by the Architecture Validator plugin's built-in Hexagonal ruleset.
+This example switches that ruleset off with `useBuiltInHexagonalRulePack = false`, so its ports follow the conventions but are not checked here.
 
 == Files and Purpose
 
@@ -13,14 +17,17 @@ adding the rule pack dependency is not enough here. It must be explicitly turned
 |===
 |File |Purpose
 
-|`src/main/java/.../namingconventions/application/port/inbound/OrderCommands.java`
-|Inbound port that intentionally does not end with `UseCase` or `Port`.
-
-|`src/main/java/.../namingconventions/application/port/outbound/OrderStore.java`
-|Outbound port that intentionally does not end with `Port`.
-
 |`src/main/java/.../namingconventions/adapter/persistence/OrderPersistence.java`
 |Repository adapter (`@Repository`) that intentionally does not end with `Repository` or `Adapter`.
+
+|`src/main/java/.../namingconventions/configuration/OrderWiring.java`
+|Configuration class (`@Configuration`) that intentionally does not end with `Configuration`.
+
+|`src/main/java/.../namingconventions/configuration/MailConfiguration.java`
+|Configuration-properties class (`@ConfigurationProperties`) that intentionally ends with `Configuration` instead of `Properties`.
+
+|`src/main/java/.../namingconventions/configuration/OrderProperties.java`
+|Compliant configuration-properties class.
 
 |`build.gradle`
 |Opts in to naming convention rules via `hexagonalArchitecture { namingConventionsEnabled = true }`.
@@ -38,8 +45,9 @@ architectureValidator {
     useBuiltInHexagonalRulePack = false
 }
 ----
-<1> Required. Without this, all three `NamingConventionTest` rules are reported as *SKIPPED* rather than
-failed — try commenting this line out and re-running `./gradlew testArchitecture` to see the difference.
+<1> Required.
+Without this, all `NamingConventionTest` rules are reported as *SKIPPED* rather than failed.
+Try commenting this line out and re-running `./gradlew testArchitecture` to see the difference.
 
 == Run
 
@@ -55,18 +63,25 @@ Three types deliberately break their expected suffix:
 
 [source,java]
 ----
-public interface OrderCommands { void createOrder(String id); }   // should end with UseCase or Port
-public interface OrderStore { void save(Order order); }           // should end with Port
-
 @Repository
-public class OrderPersistence implements OrderStore { ... }       // should end with Repository or Adapter
+public class OrderPersistence implements OrderPort { ... }             // should end with Repository or Adapter
+
+@Configuration
+public class OrderWiring { ... }                                       // should end with Configuration
+
+@ConfigurationProperties("mail")
+public record MailConfiguration(String host, int port) { }             // should end with Properties
 ----
 
 All three fail, each naming the specific offending class:
 
-* `NamingConventionTest.inputPortsShouldHaveConsistentSuffix` fails for `OrderCommands`.
-* `NamingConventionTest.outputPortsShouldHaveConsistentSuffix` fails for `OrderStore`.
 * `NamingConventionTest.adaptersShouldHaveConsistentSuffix` fails for `OrderPersistence`.
+* `NamingConventionTest.configurationClassesShouldHaveConfigurationSuffix` fails for `OrderWiring`.
+* `NamingConventionTest.configurationPropertiesClassesShouldHavePropertiesSuffix` fails for `MailConfiguration`.
+
+The annotation identifies the role, so the name must match the annotation.
+A `@ConfigurationProperties` class named `…Configuration` reads like wiring, even though it resides in the configuration package.
+Only classes annotated with `@Configuration` directly are checked: a `@SpringBootApplication` class carries `@Configuration` only as a meta-annotation and keeps its own name.
 
 == Reports
 
@@ -81,12 +96,16 @@ Rename each type to match its role's expected suffix:
 |===
 |From |To
 
-|`OrderCommands`
-|`OrderUseCase` (or `OrderCommandsUseCase`)
-
-|`OrderStore`
-|`OrderPort`
-
 |`OrderPersistence`
 |`OrderRepositoryAdapter` (or `OrderRepository`)
+
+|`OrderWiring`
+|`OrderConfiguration`
+
+|`MailConfiguration`
+|`MailProperties`
 |===
+
+A project that uses other suffixes configures them in the Architecture Validator plugin.
+The rule pack reads them from `architectureValidator.namingConventions.configurationSuffixes` and `architectureValidator.namingConventions.configurationPropertiesSuffixes`, and falls back to `Configuration` and `Properties` when the plugin does not pass them.
+To skip a single rule, add its identifier, for example `NamingConventionTest.configurationClassesShouldHaveConfigurationSuffix`, to `rulesDisabled`.

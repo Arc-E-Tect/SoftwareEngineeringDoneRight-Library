@@ -1,6 +1,6 @@
 package com.arc_e_tect.example.spring.cycledetection.application.service;
 
-import com.arc_e_tect.example.spring.cycledetection.application.domain.Order;
+import com.arc_e_tect.example.spring.cycledetection.application.domain.model.Order;
 import com.arc_e_tect.example.spring.cycledetection.application.port.inbound.OrderUseCase;
 import com.arc_e_tect.example.spring.cycledetection.application.port.outbound.OrderPort;
 

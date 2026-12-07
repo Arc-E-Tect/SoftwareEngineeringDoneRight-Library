@@ -7,11 +7,13 @@ architecture-validator-iff = { id = "com.arc-e-tect.architecture-validator", ver
 [versions]
 
 architecture-validator-iff = "4.1.0"
-architecture-validator-hexagonal-spring-rules-iff = "1.0.5"
+architecture-validator-hexagonal-spring-rules-iff = "2.0.0"
 spring-context-iff = "7.1.0"
+spring-boot-iff = "4.2.0"
 
 [libraries]
 
 architecture-validator-hexagonal-spring-rules-iff = { module = "com.arc-e-tect.architecture-validator:architecture-validator-hexagonal-spring-rules", version.ref = "architecture-validator-hexagonal-spring-rules-iff" }
 spring-context-iff = { module = "org.springframework:spring-context", version.ref = "spring-context-iff" }
+spring-boot-iff = { module = "org.springframework.boot:spring-boot", version.ref = "spring-boot-iff" }
 
