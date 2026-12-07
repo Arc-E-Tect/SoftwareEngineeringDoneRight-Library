@@ -94,6 +94,8 @@ dependencies {
     compileOnly libs.junit.jupiter.iff
 
     testFixturesImplementation libs.spring.context.iff
+    testFixturesImplementation libs.spring.boot.iff
+    testFixturesImplementation libs.spring.boot.autoconfigure.iff
 
     testImplementation libs.junit.jupiter.iff
     testImplementation(testFixtures(project))

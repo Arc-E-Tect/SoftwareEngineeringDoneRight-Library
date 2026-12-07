@@ -28,6 +28,10 @@ import java.util.stream.Stream;
  *   <li>{@code architectureValidator.frameworkDenylistPackages} - Comma-separated denylisted framework packages</li>
  *   <li>{@code architectureValidator.rules.disabled} - Comma-separated rule identifiers to skip</li>
  *   <li>{@code architectureValidator.namingConventions.enabled} - Enables optional naming convention rules</li>
+ *   <li>{@code architectureValidator.namingConventions.configurationSuffixes} - Comma-separated suffixes for
+ *       configuration (wiring) classes; defaults to {@code Configuration}</li>
+ *   <li>{@code architectureValidator.namingConventions.configurationPropertiesSuffixes} - Comma-separated suffixes
+ *       for configuration-properties classes; defaults to {@code Properties}</li>
  * </ul>
  *
  * @since 0.4.0
@@ -84,6 +88,36 @@ final class RulePackConfiguration {
         return Boolean.parseBoolean(property("architectureValidator.namingConventions.enabled", "false"));
     }
 
+    /**
+     * Suffixes a configuration (wiring) class must end with.
+     *
+     * <p>Read from {@code architectureValidator.namingConventions.configurationSuffixes}. When the
+     * property is absent (an Architecture Validator plugin that predates the composition-root naming
+     * roles) or blank, this falls back to the plugin's default, {@code Configuration}. The plugin
+     * rejects an empty suffix list, so a blank value is never a deliberate "no suffixes".
+     *
+     * @return the configured suffixes, never empty
+     * @since 2.0.0
+     */
+    static List<String> configurationSuffixes() {
+        return suffixes("architectureValidator.namingConventions.configurationSuffixes", "Configuration");
+    }
+
+    /**
+     * Suffixes a configuration-properties class must end with.
+     *
+     * <p>Read from {@code architectureValidator.namingConventions.configurationPropertiesSuffixes}. When
+     * the property is absent (an Architecture Validator plugin that predates the composition-root naming
+     * roles) or blank, this falls back to the plugin's default, {@code Properties}. The plugin rejects an
+     * empty suffix list, so a blank value is never a deliberate "no suffixes".
+     *
+     * @return the configured suffixes, never empty
+     * @since 2.0.0
+     */
+    static List<String> configurationPropertiesSuffixes() {
+        return suffixes("architectureValidator.namingConventions.configurationPropertiesSuffixes", "Properties");
+    }
+
     static void requireConfigured() {
         String configuredBasePackage = property("architectureValidator.basePackage", "").trim();
 
@@ -111,6 +145,11 @@ final class RulePackConfiguration {
                 .filter(value -> !value.isEmpty())
                 .collect(Collectors.toList());
         return values.toArray(new String[0]);
+    }
+
+    private static List<String> suffixes(String key, String defaultSuffix) {
+        List<String> values = Arrays.asList(packages(key));
+        return values.isEmpty() ? List.of(defaultSuffix) : List.copyOf(values);
     }
 
     private static Set<String> disabledRules() {

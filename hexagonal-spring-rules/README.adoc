@@ -92,7 +92,17 @@ ruleset itself, so this rule pack no longer duplicates them.
 |Classes in adapters, domain services, and domain model must not use field injection via `@Autowired`.
 
 |`NamingConventionTest`
-|Optional naming check enforcing a consistent suffix for Spring adapters (`@Repository` and controller stereotypes). In-port and domain-service naming conventions are checked by the built-in plugin ruleset instead.
+a|Optional naming checks, active only when `architectureValidator.namingConventions.enabled` is `true`.
+In-port and domain-service naming conventions are checked by the built-in plugin ruleset instead.
+
+* `adaptersShouldHaveConsistentSuffix`: Spring adapters (`@Repository` and controller stereotypes) use a role-aligned suffix.
+* `configurationClassesShouldHaveConfigurationSuffix`: classes directly annotated with `@Configuration` end with one of the configuration suffixes.
+The `@SpringBootApplication` class is only meta-annotated with `@Configuration` and is not matched.
+* `configurationPropertiesClassesShouldHavePropertiesSuffix`: classes annotated with `@ConfigurationProperties` end with one of the configuration-properties suffixes.
+
+The last two rules map the Spring annotations to the plugin's composition-root naming roles.
+The plugin's package rule accepts either suffix in the configuration package, while the annotation identifies the role precisely.
+Both rules can be skipped individually through `architectureValidator.rules.disabled`.
 |===
 
 == Architecture Validator Properties
@@ -130,6 +140,14 @@ Example: `DomainIsolationTest.domainServicesShouldNotCarrySpringStereotypes`.
 
 |`architectureValidator.namingConventions.enabled`
 |Boolean flag for optional naming convention rules; defaults to `false` and must be explicitly set to `true`.
+
+|`architectureValidator.namingConventions.configurationSuffixes`
+|Comma-separated suffixes for `@Configuration` classes.
+Defaults to `Configuration` when the property is absent or blank, for example with a plugin version that does not pass it.
+
+|`architectureValidator.namingConventions.configurationPropertiesSuffixes`
+|Comma-separated suffixes for `@ConfigurationProperties` classes.
+Defaults to `Properties` when the property is absent or blank, for example with a plugin version that does not pass it.
 |===
 
 == Example Project
