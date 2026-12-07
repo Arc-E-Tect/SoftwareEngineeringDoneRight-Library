@@ -24,7 +24,10 @@ dependencies {
 
 architectureValidator {
     basePackage = 'com.arc_e_tect.example.spring.rulesdisabled'
-    rulesDisabled = ['DomainIsolationTest.applicationServicesShouldNotCarrySpringStereotypes']
+    rulesDisabled = [
+        'DomainIsolationTest.domainServicesShouldNotCarrySpringStereotypes',
+        'DomainIsolationTest.coreApplicationLayerShouldHaveNoFrameworkDependencies'
+    ]
     useBuiltInHexagonalRulePack = false
 
 }

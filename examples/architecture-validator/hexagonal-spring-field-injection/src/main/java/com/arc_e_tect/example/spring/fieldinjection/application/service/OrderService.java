@@ -1,6 +1,6 @@
 package com.arc_e_tect.example.spring.fieldinjection.application.service;
 
-import com.arc_e_tect.example.spring.fieldinjection.application.domain.Order;
+import com.arc_e_tect.example.spring.fieldinjection.application.domain.model.Order;
 import com.arc_e_tect.example.spring.fieldinjection.application.port.inbound.OrderUseCase;
 import com.arc_e_tect.example.spring.fieldinjection.application.port.outbound.OrderPort;
 

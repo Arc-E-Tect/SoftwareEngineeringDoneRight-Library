@@ -1,19 +1,19 @@
 package com.arc_e_tect.example.spring.namingconventions.application.service;
 
-import com.arc_e_tect.example.spring.namingconventions.application.domain.Order;
-import com.arc_e_tect.example.spring.namingconventions.application.port.inbound.OrderCommands;
-import com.arc_e_tect.example.spring.namingconventions.application.port.outbound.OrderStore;
+import com.arc_e_tect.example.spring.namingconventions.application.domain.model.Order;
+import com.arc_e_tect.example.spring.namingconventions.application.port.inbound.OrderUseCase;
+import com.arc_e_tect.example.spring.namingconventions.application.port.outbound.OrderPort;
 
-public class OrderService implements OrderCommands {
+public class OrderService implements OrderUseCase {
 
-    private final OrderStore orderStore;
+    private final OrderPort orderPort;
 
-    public OrderService(OrderStore orderStore) {
-        this.orderStore = orderStore;
+    public OrderService(OrderPort orderPort) {
+        this.orderPort = orderPort;
     }
 
     @Override
     public void createOrder(String id) {
-        orderStore.save(new Order(id));
+        orderPort.save(new Order(id));
     }
 }

@@ -19,6 +19,7 @@ repositories {
 
 dependencies {
     implementation libs.spring.context.iff
+    implementation libs.spring.boot.iff
     testArchitectureImplementation libs.architecture.validator.hexagonal.spring.rules.iff
 }
 
