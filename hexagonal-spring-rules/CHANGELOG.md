@@ -1,3 +1,36 @@
+# [2.0.0](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/compare/hexagonal-spring-rules-v1.0.6...hexagonal-spring-rules-v2.0.0) (2026-12-07)
+
+
+### ✨ New and updated features
+
+* **hexagonal-spring-rules:** Spring composition-root naming and properties-dependency rules ([#138](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/138)) ([5ee1685](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/commit/5ee1685f157c8bc01c5389e54069463d74a559ff)), closes [#138](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/138)
+
+
+### 📝 Documentation
+
+* **hexagonal-spring-rules:** update README version to 1.0.6 [skip ci] ([1825f03](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/commit/1825f03db80151bf1abb30046c0e298079bd10d7))
+
+
+### BREAKING CHANGE
+
+* **hexagonal-spring-rules:** The always-on rule
+SpringHexagonalArchitectureTest.onlyConfigurationShouldDependOnConfigurationProperties
+now fails classes outside the configuration packages that depend on a
+@ConfigurationProperties class. Let configuration pass the plain values
+an adapter or service needs. Move @EnableConfigurationProperties from
+the main class to a configuration class, or use
+@ConfigurationPropertiesScan. In addition, projects that set
+architectureValidator.namingConventions.enabled=true now fail when a
+@Configuration class does not end with Configuration, or a
+@ConfigurationProperties class does not end with Properties. Rename the
+class or configure other suffixes through the Architecture Validator
+plugin. Each rule can be skipped via
+architectureValidator.rules.disabled with
+SpringHexagonalArchitectureTest.onlyConfigurationShouldDependOnConfigurationProperties,
+NamingConventionTest.configurationClassesShouldHaveConfigurationSuffix
+or
+NamingConventionTest.configurationPropertiesClassesShouldHavePropertiesSuffix.
+
 ## [1.0.6](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/compare/hexagonal-spring-rules-v1.0.5...hexagonal-spring-rules-v1.0.6) (2026-12-03)
 
 
