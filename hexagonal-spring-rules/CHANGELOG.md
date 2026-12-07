@@ -1,3 +1,15 @@
+## [2.0.1](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/compare/hexagonal-spring-rules-v2.0.0...hexagonal-spring-rules-v2.0.1) (2026-12-07)
+
+
+### 🐛 Bug Fixes
+
+* **hexagonal-spring-rules:** pass domain isolation rule when domain packages contain no classes ([#139](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/139)) ([681a37f](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/commit/681a37f89922d508e84ba66e06d360c1df36f0a2)), closes [#139](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/139)
+
+
+### 📝 Documentation
+
+* **hexagonal-spring-rules:** update README version to 2.0.0 [skip ci] ([270593c](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/commit/270593cd409934b5d589be595415f0c108573a52))
+
 # [2.0.0](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/compare/hexagonal-spring-rules-v1.0.6...hexagonal-spring-rules-v2.0.0) (2026-12-07)
 
 

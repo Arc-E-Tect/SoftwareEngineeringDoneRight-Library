@@ -65,6 +65,7 @@ class DomainIsolationTest {
                         "org.hibernate..",
                         "com.fasterxml.jackson..")
                 .because("Domain model and domain services must not depend on Spring or persistence frameworks")
+                .allowEmptyShould(true)
                 .check(classes);
     }
 
