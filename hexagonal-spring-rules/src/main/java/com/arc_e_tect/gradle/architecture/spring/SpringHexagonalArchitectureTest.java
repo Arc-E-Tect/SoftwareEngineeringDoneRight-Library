@@ -22,6 +22,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
  *   <li>Services do not directly access repositories (must use out-ports)</li>
  *   <li>Repositories are only accessed through out-ports</li>
  *   <li>Spring components reside in appropriate Hexagonal layers</li>
+ *   <li>Only configuration depends on {@code @ConfigurationProperties} classes</li>
  * </ul>
  * 
  * <p>This class is discovered and included in the rule-pack suite by the Architecture Validator
@@ -122,6 +123,36 @@ class SpringHexagonalArchitectureTest {
                         RulePackConfiguration.domainModel(),
                         RulePackConfiguration.adapters()))
                 .because("Spring components should follow Hexagonal layers")
+                .allowEmptyShould(true)
+                .check(classes);
+    }
+
+    /**
+     * Validates that only the composition root depends on configuration-properties classes.
+     *
+     * <p>A {@code @ConfigurationProperties} class is the composition root's view of external settings.
+     * A class outside the configuration packages that depends on it depends on the composition root,
+     * and sees every setting in it while it needs only one. Configuration passes plain values instead.
+     *
+     * <p>Classes nested in a properties class reside in the configuration packages and are exempt.
+     * There is deliberately no exemption for the {@code @SpringBootApplication} class: move
+     * {@code @EnableConfigurationProperties} to a configuration class, or use
+     * {@code @ConfigurationPropertiesScan}. The annotation is referenced by name, so this rule pack does
+     * not depend on Spring Boot.
+     *
+     * @since 2.0.0
+     */
+    @Test
+    void onlyConfigurationShouldDependOnConfigurationProperties() {
+        Assumptions.assumeFalse(
+                RulePackConfiguration.isRuleDisabled("SpringHexagonalArchitectureTest.onlyConfigurationShouldDependOnConfigurationProperties"),
+                "Rule disabled via architectureValidator.rules.disabled"
+        );
+        noClasses()
+                .that().resideOutsideOfPackages(RulePackConfiguration.configurationPackagesOrDefault())
+                .should().dependOnClassesThat()
+                .areAnnotatedWith("org.springframework.boot.context.properties.ConfigurationProperties")
+                .because("Configuration passes plain values into adapters; an adapter that depends on a properties class depends on the composition root and sees every setting in it")
                 .allowEmptyShould(true)
                 .check(classes);
     }

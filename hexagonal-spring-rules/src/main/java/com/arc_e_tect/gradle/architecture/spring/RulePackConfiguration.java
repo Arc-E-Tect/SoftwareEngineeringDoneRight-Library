@@ -80,6 +80,22 @@ final class RulePackConfiguration {
         return packages("architectureValidator.configurationPackages");
     }
 
+    /**
+     * Configuration packages, falling back to the Architecture Validator plugin's default.
+     *
+     * <p>Rules that exempt the composition root use this instead of {@link #configurationPackages()}.
+     * When {@code architectureValidator.configurationPackages} is absent or blank (an older plugin or a
+     * custom runner), this returns the plugin's convention, {@code ..configuration..}, so the rule does
+     * not flag the configuration classes it is meant to exempt.
+     *
+     * @return the configured packages, never empty
+     * @since 2.0.0
+     */
+    static String[] configurationPackagesOrDefault() {
+        String[] configured = configurationPackages();
+        return configured.length == 0 ? new String[] {"..configuration.."} : configured;
+    }
+
     static boolean isRuleDisabled(String ruleId) {
         return disabledRules().contains(ruleId);
     }

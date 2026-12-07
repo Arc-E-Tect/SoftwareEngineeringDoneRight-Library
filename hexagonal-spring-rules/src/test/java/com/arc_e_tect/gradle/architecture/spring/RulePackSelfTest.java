@@ -34,6 +34,7 @@ class RulePackSelfTest {
     private static final String INBOUND_ADAPTERS_KEY = "architectureValidator.inboundAdapters";
     private static final String OUTBOUND_ADAPTERS_KEY = "architectureValidator.outboundAdapters";
     private static final String DOMAIN_SERVICES_KEY = "architectureValidator.domainServices";
+    private static final String CONFIGURATION_PACKAGES_KEY = "architectureValidator.configurationPackages";
     private static final String RULES_DISABLED_KEY = "architectureValidator.rules.disabled";
     private static final String NAMING_CONVENTIONS_ENABLED_KEY = "architectureValidator.namingConventions.enabled";
     private static final String CONFIGURATION_SUFFIXES_KEY = "architectureValidator.namingConventions.configurationSuffixes";
@@ -56,6 +57,13 @@ class RulePackSelfTest {
     private static final String CONFIGURATION_NAMED_PROPERTIES_BASE = "com.arc_e_tect.fixtures.violating.naming.configurationNamedProperties";
     private static final String CONFIGURATION_WITHOUT_SUFFIX_BASE = "com.arc_e_tect.fixtures.violating.naming.configurationWithoutSuffix";
 
+    private static final String PROPERTIES_DEPENDENCY_BASE = "com.arc_e_tect.fixtures.violating.propertiesDependency";
+    private static final String ADAPTER_DEPENDS_ON_PROPERTIES_BASE = PROPERTIES_DEPENDENCY_BASE + ".adapter";
+    private static final String DOMAIN_SERVICE_DEPENDS_ON_PROPERTIES_BASE = PROPERTIES_DEPENDENCY_BASE + ".domainService";
+    private static final String MAIN_CLASS_DEPENDS_ON_PROPERTIES_BASE = PROPERTIES_DEPENDENCY_BASE + ".mainClass";
+
+    private static final String PROPERTIES_DEPENDENCY_BECAUSE = "Configuration passes plain values into adapters; an adapter that depends on a properties class depends on the composition root and sees every setting in it";
+
     private static final String CONFIGURATION_BECAUSE = "Configuration classes wire the application and should carry a configuration suffix so the composition root is recognizable";
     private static final String CONFIGURATION_PROPERTIES_BECAUSE = "Configuration-properties classes hold settings bound from outside and should carry a properties suffix so they are not mistaken for wiring";
 
@@ -71,6 +79,7 @@ class RulePackSelfTest {
         capture(INBOUND_ADAPTERS_KEY);
         capture(OUTBOUND_ADAPTERS_KEY);
         capture(DOMAIN_SERVICES_KEY);
+        capture(CONFIGURATION_PACKAGES_KEY);
         capture(RULES_DISABLED_KEY);
         capture(NAMING_CONVENTIONS_ENABLED_KEY);
         capture(CONFIGURATION_SUFFIXES_KEY);
@@ -87,6 +96,7 @@ class RulePackSelfTest {
         restore(INBOUND_ADAPTERS_KEY);
         restore(OUTBOUND_ADAPTERS_KEY);
         restore(DOMAIN_SERVICES_KEY);
+        restore(CONFIGURATION_PACKAGES_KEY);
         restore(RULES_DISABLED_KEY);
         restore(NAMING_CONVENTIONS_ENABLED_KEY);
         restore(CONFIGURATION_SUFFIXES_KEY);
@@ -103,6 +113,7 @@ class RulePackSelfTest {
                 COMPLIANT_BASE + ".adapters.web..," + COMPLIANT_BASE + ".adapters.persistence..",
                 COMPLIANT_BASE + ".application.service.."
         );
+        System.setProperty(CONFIGURATION_PACKAGES_KEY, COMPLIANT_BASE + ".configuration..");
 
         SpringHexagonalArchitectureTest springRules = new SpringHexagonalArchitectureTest();
         DomainIsolationTest domainRules = new DomainIsolationTest();
@@ -112,6 +123,7 @@ class RulePackSelfTest {
                 () -> assertDoesNotThrow(springRules::servicesShouldNotAccessRepositoriesDirectly),
                 () -> assertDoesNotThrow(springRules::repositoriesShouldOnlyBeAccessedViaOutPorts),
                 () -> assertDoesNotThrow(springRules::springComponentsShouldFollowHexagonalLayers),
+                () -> assertDoesNotThrow(springRules::onlyConfigurationShouldDependOnConfigurationProperties),
                 () -> assertDoesNotThrow(domainRules::coreApplicationLayerShouldHaveNoFrameworkDependencies),
                 () -> assertDoesNotThrow(domainRules::domainServicesShouldNotCarrySpringStereotypes),
                 () -> assertDoesNotThrow(cycleRules::adapterPackagesShouldBeFreeOfCycles),
@@ -440,6 +452,100 @@ class RulePackSelfTest {
 
         assertThrows(TestAbortedException.class, rules::configurationClassesShouldHaveConfigurationSuffix);
         assertThrows(TestAbortedException.class, rules::configurationPropertiesClassesShouldHavePropertiesSuffix);
+    }
+
+    @Test
+    void propertiesDependencyRuleShouldFailWhenAdapterDependsOnPropertiesClass() {
+        configureWithConfigurationPackages(ADAPTER_DEPENDS_ON_PROPERTIES_BASE);
+
+        assertDependencyViolation(
+                new SpringHexagonalArchitectureTest()::onlyConfigurationShouldDependOnConfigurationProperties,
+                ADAPTER_DEPENDS_ON_PROPERTIES_BASE + ".adapters.persistence.OrderRepositoryAdapter",
+                ADAPTER_DEPENDS_ON_PROPERTIES_BASE + ".configuration.OrderProperties");
+    }
+
+    @Test
+    void propertiesDependencyRuleShouldFailWhenDomainServiceDependsOnPropertiesClass() {
+        configureWithConfigurationPackages(DOMAIN_SERVICE_DEPENDS_ON_PROPERTIES_BASE);
+
+        assertDependencyViolation(
+                new SpringHexagonalArchitectureTest()::onlyConfigurationShouldDependOnConfigurationProperties,
+                DOMAIN_SERVICE_DEPENDS_ON_PROPERTIES_BASE + ".application.service.OrderPolicyService",
+                DOMAIN_SERVICE_DEPENDS_ON_PROPERTIES_BASE + ".configuration.OrderProperties");
+    }
+
+    @Test
+    void propertiesDependencyRuleShouldFailWhenMainClassOutsideConfigurationPackagesReferencesPropertiesClass() {
+        // Deliberately no exemption for @SpringBootApplication: the composition root is defined by
+        // package. Move @EnableConfigurationProperties to a configuration class or use
+        // @ConfigurationPropertiesScan instead.
+        configureWithConfigurationPackages(MAIN_CLASS_DEPENDS_ON_PROPERTIES_BASE);
+
+        assertDependencyViolation(
+                new SpringHexagonalArchitectureTest()::onlyConfigurationShouldDependOnConfigurationProperties,
+                MAIN_CLASS_DEPENDS_ON_PROPERTIES_BASE + ".OrderApplication",
+                MAIN_CLASS_DEPENDS_ON_PROPERTIES_BASE + ".configuration.OrderProperties");
+    }
+
+    @Test
+    void propertiesDependencyRuleShouldFallBackToDefaultConfigurationPackagesWhenPropertyIsAbsent() {
+        // An older plugin or a custom runner may not pass configurationPackages; the rule then
+        // exempts the plugin's default composition root instead of flagging the configuration itself.
+        configureWithConfigurationPackages(COMPLIANT_BASE);
+        System.clearProperty(CONFIGURATION_PACKAGES_KEY);
+
+        assertArrayEquals(new String[] {"..configuration.."}, RulePackConfiguration.configurationPackagesOrDefault());
+        assertDoesNotThrow(new SpringHexagonalArchitectureTest()::onlyConfigurationShouldDependOnConfigurationProperties);
+
+        configureWithConfigurationPackages(ADAPTER_DEPENDS_ON_PROPERTIES_BASE);
+        System.clearProperty(CONFIGURATION_PACKAGES_KEY);
+
+        assertDependencyViolation(
+                new SpringHexagonalArchitectureTest()::onlyConfigurationShouldDependOnConfigurationProperties,
+                ADAPTER_DEPENDS_ON_PROPERTIES_BASE + ".adapters.persistence.OrderRepositoryAdapter",
+                ADAPTER_DEPENDS_ON_PROPERTIES_BASE + ".configuration.OrderProperties");
+    }
+
+    @Test
+    void propertiesDependencyRuleShouldFallBackToDefaultConfigurationPackagesWhenPropertyIsBlank() {
+        System.setProperty(CONFIGURATION_PACKAGES_KEY, " , ");
+
+        assertArrayEquals(new String[] {"..configuration.."}, RulePackConfiguration.configurationPackagesOrDefault());
+    }
+
+    @Test
+    void propertiesDependencyRuleShouldBeSkippedWhenDisabled() {
+        configureWithConfigurationPackages(ADAPTER_DEPENDS_ON_PROPERTIES_BASE);
+        System.setProperty(RULES_DISABLED_KEY, "SpringHexagonalArchitectureTest.onlyConfigurationShouldDependOnConfigurationProperties");
+
+        SpringHexagonalArchitectureTest rules = new SpringHexagonalArchitectureTest();
+
+        assertThrows(TestAbortedException.class, rules::onlyConfigurationShouldDependOnConfigurationProperties);
+    }
+
+    private void configureWithConfigurationPackages(String basePackage) {
+        configure(
+                basePackage,
+                basePackage + ".application.port.inbound..",
+                basePackage + ".application.port.outbound..",
+                basePackage + ".domain.model..",
+                basePackage + ".adapters..",
+                basePackage + ".application.service.."
+        );
+        System.setProperty(CONFIGURATION_PACKAGES_KEY, basePackage + ".configuration..");
+    }
+
+    private static void assertDependencyViolation(Runnable rule, String violatingClass, String propertiesClass) {
+        String message = assertThrows(AssertionError.class, rule::run).getMessage();
+
+        assertAll(
+                () -> assertTrue(message.contains("<" + violatingClass),
+                        () -> "Violating class " + violatingClass + " missing from:\n" + message),
+                () -> assertTrue(message.contains("<" + propertiesClass + ">"),
+                        () -> "Properties class " + propertiesClass + " missing from:\n" + message),
+                () -> assertTrue(message.contains("because " + PROPERTIES_DEPENDENCY_BECAUSE),
+                        () -> "Because clause missing from:\n" + message)
+        );
     }
 
     private void configureNaming(String basePackage) {

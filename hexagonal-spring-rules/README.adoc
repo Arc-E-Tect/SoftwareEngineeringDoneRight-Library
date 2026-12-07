@@ -74,7 +74,13 @@ ruleset itself, so this rule pack no longer duplicates them.
 |Class |Checks
 
 |`SpringHexagonalArchitectureTest`
-|Services do not access repositories directly (must go through an out-port), repositories are only reached through out-ports, and Spring components live in the expected Hexagonal layer. The framework-agnostic inbound-adapter boundary rule is provided by the Architecture Validator built-in Hexagonal rule pack.
+a|Services do not access repositories directly (must go through an out-port), repositories are only reached through out-ports, and Spring components live in the expected Hexagonal layer. The framework-agnostic inbound-adapter boundary rule is provided by the Architecture Validator built-in Hexagonal rule pack.
+
+`onlyConfigurationShouldDependOnConfigurationProperties`: no class outside the configuration packages depends on a class annotated with `@ConfigurationProperties`.
+A properties class is the composition root's view of external settings.
+An adapter that depends on it depends on the composition root and sees every setting in it, so configuration passes plain values into adapters instead.
+Classes nested in a properties class reside in the configuration packages and are exempt.
+The `@SpringBootApplication` class is not exempt: move `@EnableConfigurationProperties` to a configuration class, or use `@ConfigurationPropertiesScan`.
 
 |`DomainIsolationTest`
 |The application core (domain model and domain services) carries no Spring, persistence, or validation framework dependencies, and domain services stay free of Spring stereotypes.
@@ -133,6 +139,7 @@ The rules read package boundaries from system properties set by the Architecture
 
 |`architectureValidator.configurationPackages`
 |Comma-separated configuration packages (the only layer allowed to wire concrete domain-service implementations directly).
+`onlyConfigurationShouldDependOnConfigurationProperties` exempts these packages and falls back to `..configuration..` when the property is absent or blank.
 
 |`architectureValidator.rules.disabled`
 |Comma-separated rule identifiers to skip in the format `ClassSimpleName.methodName`.
