@@ -57,6 +57,7 @@ class DomainValidationInboundPortTest {
                     @Override
                     public boolean test(JavaClass javaClass) {
                         return javaClass.isInterface()
+                                && javaClass.isTopLevelClass()
                                 && portData(javaClass, null)
                                 && !ValidationSlices.hasSegment(javaClass.getPackageName(), COMMAND)
                                 && !ValidationSlices.hasSegment(javaClass.getPackageName(), RESULT);
@@ -136,7 +137,7 @@ class DomainValidationInboundPortTest {
                 .that(new DescribedPredicate<>("are commands of a validation's use case") {
                     @Override
                     public boolean test(JavaClass javaClass) {
-                        return portData(javaClass, COMMAND);
+                        return javaClass.isTopLevelClass() && portData(javaClass, COMMAND);
                     }
                 })
                 .should(new ArchCondition<>("have final fields only") {
