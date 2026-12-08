@@ -1,3 +1,15 @@
+## [0.0.5](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/compare/domain-validation-rules-v0.0.4...domain-validation-rules-v0.0.5) (2026-12-08)
+
+
+### 🐛 Bug Fixes
+
+* **domain-validation-rules:** apply use case and command rules to top-level types only ([#143](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/143)) ([d916cfe](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/commit/d916cfec1e97a875387e25ece6f2ae1a7dfb2f3b)), closes [#143](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/143) [Arc-E-Tect/SoftwareEngineeringDoneRight-Gradle#307](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Gradle/issues/307) [Arc-E-Tect/SoftwareEngineeringDoneRight-Gradle#307](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Gradle/issues/307)
+
+
+### 📝 Documentation
+
+* **domain-validation-rules:** update README version to 0.0.4 [skip ci] ([a16c37b](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/commit/a16c37bab1fc16ee3674651f9fbcfbbd4349218c))
+
 ## [0.0.4](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/compare/domain-validation-rules-v0.0.3...domain-validation-rules-v0.0.4) (2026-12-03)
 
 
