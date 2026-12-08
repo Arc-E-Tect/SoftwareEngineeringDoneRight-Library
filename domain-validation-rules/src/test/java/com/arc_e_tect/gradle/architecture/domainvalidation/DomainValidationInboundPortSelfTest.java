@@ -34,6 +34,14 @@ class DomainValidationInboundPortSelfTest extends RuleSelfTestSupport {
     }
 
     @Test
+    @DisplayName("not treat an interface nested in a use case as a use case")
+    void interfaceNestedInUseCasePasses() {
+        configure("regression.nestedtypes");
+
+        assertDoesNotThrow(new DomainValidationInboundPortTest()::useCasesTakeACommandAndReturnAResult);
+    }
+
+    @Test
     @DisplayName("let a result be a sealed interface of records")
     void sealedResultOfRecordsPasses() {
         configure("compliant");
@@ -61,6 +69,14 @@ class DomainValidationInboundPortSelfTest extends RuleSelfTestSupport {
     @DisplayName("let a command have final fields only")
     void immutableCommandPasses() {
         configure("compliant");
+
+        assertDoesNotThrow(new DomainValidationInboundPortTest()::commandsAreImmutable);
+    }
+
+    @Test
+    @DisplayName("not treat a builder nested in a command as a command")
+    void builderNestedInCommandPasses() {
+        configure("regression.nestedtypes");
 
         assertDoesNotThrow(new DomainValidationInboundPortTest()::commandsAreImmutable);
     }

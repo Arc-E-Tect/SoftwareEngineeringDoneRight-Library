@@ -120,7 +120,7 @@ Each direct sub-package of a validations package is one validation slice, except
 |Package layout; Keep the API types and the domain out of the adapter's reach
 
 |`DomainValidationInboundPortTest.useCasesTakeACommandAndReturnAResult`
-|Every method of a validation's use case takes only commands and returns a result, both of its own validation.
+|Every method of a validation's top-level use case takes only commands and returns a result, both of its own validation.
 |Keep the API types and the domain out of the adapter's reach; Controller and use case
 
 |`DomainValidationInboundPortTest.useCaseResultsAreSealed`
@@ -128,7 +128,7 @@ Each direct sub-package of a validations package is one validation slice, except
 |Controller and use case
 
 |`DomainValidationInboundPortTest.commandsAreImmutable`
-|Every field of a command is final.
+|Every field of a top-level command is final.
 |Controller and use case
 
 |`DomainValidationNamingConventionTest.controllersAreNamedAfterTheirApi`
@@ -138,6 +138,53 @@ Each direct sub-package of a validations package is one validation slice, except
 
 A controller is a class in a validation slice that is a Spring `@Controller`, which includes `@RestController`.
 Commands are expected in a `command` package, and results in a `result` package, below a validation's inbound port package.
+
+=== Nested types
+
+The rules about what a use case, a command or a result must be apply to top-level types only.
+A nested type is part of its enclosing type and shares that type's role, so it is not a use case, a command or a result of its own.
+An interface nested in a use case, such as a progress callback, is not held to the use case's signature rule, and a builder nested in a command is not held to the command's immutability rule.
+The rules about what a type may depend on still check nested types.
+
+=== Why `commandsAreImmutable` exempts nested types
+
+A builder nested in a command is a common way to construct the command, and it is mutable by design.
+Holding nested types to the immutability rule would report every such builder, although the command it builds is immutable.
+The exemption costs little, because the rule is shallow to begin with: it checks that the command's fields are final, not that the objects they refer to are immutable.
+A command that holds a `List` passes, and so does a command that holds an instance of a mutable nested class.
+The rule pack therefore follows the general principle and checks top-level commands only.
+
+=== A stricter command rule
+
+A project that wants every type nested in a command to be immutable as well can add its own rule to `src/testArchitecture/java`.
+The rule below holds every field declared in a command package, including those of nested types, to be final.
+It reports a mutable nested builder, so a project that adopts it constructs its commands without one.
+Adjust the package pattern to the project's `inPorts`.
+
+[source,java]
+----
+import com.tngtech.archunit.core.importer.ImportOption;
+import com.tngtech.archunit.junit.AnalyzeClasses;
+import com.tngtech.archunit.junit.ArchTest;
+import com.tngtech.archunit.lang.ArchRule;
+
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.fields;
+
+@AnalyzeClasses(packages = "com.example", importOptions = ImportOption.DoNotIncludeTests.class)
+class StrictCommandImmutabilityTest {
+
+    @ArchTest
+    static final ArchRule commands_and_their_nested_types_are_immutable =
+            fields()
+                    .that().areDeclaredInClassesThat()
+                    .resideInAPackage("..application.port.inbound..command..")
+                    .should().beFinal()
+                    .because("a command and every type nested in it carry their input unchanged");
+}
+----
+
+The stricter rule also checks top-level commands, so it replaces `commandsAreImmutable`.
+Add `DomainValidationInboundPortTest.commandsAreImmutable` to `rulesDisabled` to avoid reporting a mutable top-level command twice.
 
 == Architecture Validator Properties
 
