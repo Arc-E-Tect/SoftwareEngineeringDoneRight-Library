@@ -116,8 +116,8 @@ dependencyCheck {
     }
     failBuildOnCVSS = (System.getenv('FAIL_ON_FATAL') == 'true') ? 9 : 11
     analyzers {
-        nodeAuditEnabled = false
-        nodeEnabled = false
+        nodeAudit.enabled = false
+        nodePackage.enabled = false
     }
     format = 'HTML'
 }
