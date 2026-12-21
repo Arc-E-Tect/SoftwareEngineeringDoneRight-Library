@@ -8,5 +8,5 @@ owaspDependencycheck = { id = "org.owasp.dependencycheck", version.ref = "owaspD
 [versions]
 
 jreleaser = "1.27.0"
-owaspDependencycheck = "13.0.0"
+owaspDependencycheck = "13.1.0"
 
