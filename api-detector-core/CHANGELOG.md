@@ -1,3 +1,14 @@
+## [2.2.1](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/compare/api-detector-core-v2.2.0...api-detector-core-v2.2.1) (2026-12-22)
+
+### 📝 Documentation
+
+* **api-detector-core:** update README version to 2.2.0 [skip ci] ([cd65120](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/commit/cd65120b85dc94b5430bc6462774b637afa7f05e))
+
+### 🔧 Misc
+
+* dependency updates for Library projects ([#134](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/134)) ([ee42873](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/commit/ee42873b2101ad427930d808a780fd75a0de8710)), references [#134](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/134)
+* update api-detector-core dependencies ([#146](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/146)) ([81f4858](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/commit/81f4858dfeac78716420524e2c8aa4d7b559b1db)), references [#146](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/146)
+
 # [2.2.0](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/compare/api-detector-core-v2.1.0...api-detector-core-v2.2.0) (2026-11-23)
 
 
