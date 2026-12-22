@@ -1,3 +1,14 @@
+## [2.0.2](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/compare/hexagonal-spring-rules-v2.0.1...hexagonal-spring-rules-v2.0.2) (2026-12-22)
+
+### 📝 Documentation
+
+* **examples:** add composition-root examples and align Spring examples with rule pack 2.0.0 ([#140](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/140)) ([50b3ca9](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/commit/50b3ca97216014b2ff5b76b12c6b90099fb9d9bb)), references [#140](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/140) [#138](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/138)
+* **hexagonal-spring-rules:** update README version to 2.0.1 [skip ci] ([d6b6a05](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/commit/d6b6a057e409e7abcf72a8ead6dc267a9ec5fb54))
+
+### 🔧 Misc
+
+* update hexagonal-spring-rules dependencies ([#153](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/153)) ([112024a](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/commit/112024abe3af2692adc4f2ce95369118e2537e66)), references [#153](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/153)
+
 ## [2.0.1](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/compare/hexagonal-spring-rules-v2.0.0...hexagonal-spring-rules-v2.0.1) (2026-12-07)
 
 
