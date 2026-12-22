@@ -1,3 +1,14 @@
+## [2.0.2](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/compare/dsl-updater-core-v2.0.1...dsl-updater-core-v2.0.2) (2026-12-22)
+
+### 📝 Documentation
+
+* **dsl-updater-core:** update README version to 2.0.1 [skip ci] ([9735b86](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/commit/9735b867120434c7435a7ffa5b91fd726a352004))
+
+### 🔧 Misc
+
+* dependency updates for Library projects ([#134](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/134)) ([ee42873](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/commit/ee42873b2101ad427930d808a780fd75a0de8710)), references [#134](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/134)
+* update dsl-updater-core dependencies ([#151](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/151)) ([6f34ec5](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/commit/6f34ec52bf25a946443ef9e453140a09240ac7bb)), references [#151](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/151)
+
 # [2.0.0](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/compare/dsl-updater-core-v1.0.1...dsl-updater-core-v2.0.0) (2026-11-01)
 
 
