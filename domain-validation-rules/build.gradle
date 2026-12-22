@@ -82,8 +82,8 @@ dependencyCheck {
         apiKey = System.getenv('NVD_APIKEY_SEDR')
     }
     analyzers {
-        nodeAuditEnabled = false
-        nodeEnabled = false
+        nodeAudit.enabled = false
+        nodePackage.enabled = false
     }
     format = 'HTML'
 }
