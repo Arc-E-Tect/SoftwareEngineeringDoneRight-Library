@@ -1,3 +1,13 @@
+## [0.0.6](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/compare/domain-validation-rules-v0.0.5...domain-validation-rules-v0.0.6) (2026-12-22)
+
+### 📝 Documentation
+
+* **domain-validation-rules:** update README version to 0.0.5 [skip ci] ([1d2f57f](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/commit/1d2f57f63096d6a0886e424054edef429525fec1))
+
+### 🔧 Misc
+
+* update domain-validation-rules dependencies ([#150](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/150)) ([7af98be](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/commit/7af98be23ef074690067e661dc8cd71ed955b2e2)), references [#150](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/150)
+
 ## [0.0.5](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/compare/domain-validation-rules-v0.0.4...domain-validation-rules-v0.0.5) (2026-12-08)
 
 
