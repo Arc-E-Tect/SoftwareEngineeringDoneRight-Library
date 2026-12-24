@@ -49,7 +49,7 @@ jobs:
           MINION_CPUS: ${{ inputs.minion_cpus }}
           RUNS: ${{ inputs.runs }}
         run: |
-          cd examples/microcks/async-minion-cold-consumer-timeout
+          cd examples/api-only-transcriberj/async-minion-cold-consumer-timeout
           chmod +x ./gradlew
           ARGS=()
           [ -n "$MINION_CPUS" ] && ARGS+=("-PminionCpus=$MINION_CPUS")
