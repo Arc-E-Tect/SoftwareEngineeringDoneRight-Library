@@ -13,7 +13,7 @@ owaspDependencycheck = "13.1.0"
 junit-jupiter = "6.1.3"
 junit-platform = "6.1.3"
 assertj = "3.27.7"
-api-only-transcriberj = "0.21.2"
+api-only-transcriberj = "0.21.4"
 spring-restdocs = "4.1.0"
 sedr-library = "1.0.2"
 json-schema-validator = "3.0.9"
@@ -21,7 +21,7 @@ joni = "2.2.12"
 snakeyaml-engine = "3.2"
 apiguardian = "1.1.2"
 doppelganger-api-detector = "2.11.1"
-api-detector-core = "2.2.0"
+api-detector-core = "2.2.1"
 
 [libraries]
 
