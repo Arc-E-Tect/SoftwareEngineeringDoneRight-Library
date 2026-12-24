@@ -1,3 +1,13 @@
+## [2.0.3](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/compare/hexagonal-spring-rules-v2.0.2...hexagonal-spring-rules-v2.0.3) (2026-12-24)
+
+### 📝 Documentation
+
+* **hexagonal-spring-rules:** update README version to 2.0.2 [skip ci] ([0d50858](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/commit/0d50858eccd522bbb1e9ee98a6821305ab3ea1d5))
+
+### 🔧 Misc
+
+* update hexagonal-spring-rules dependencies ([#168](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/168)) ([d989ad6](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/commit/d989ad6926ff8aed1a9ec8a46101387ddd78cd0f)), references [#168](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/168)
+
 ## [2.0.2](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/compare/hexagonal-spring-rules-v2.0.1...hexagonal-spring-rules-v2.0.2) (2026-12-22)
 
 ### 📝 Documentation
