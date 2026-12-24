@@ -1,3 +1,17 @@
+# [2.1.0](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/compare/api-only-transcriberj-microcks-v2.0.1...api-only-transcriberj-microcks-v2.1.0) (2026-12-24)
+
+### ✨ New and updated features
+
+* **api-only-transcriberj-microcks:** let the harness use a Microcks that is already running ([#158](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/158)) ([e0524c7](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/commit/e0524c7365746f560ac419181b50f975a5090de7)), closes [#157](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/157), references [#158](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/158)
+
+### 📝 Documentation
+
+* **api-only-transcriberj-microcks:** update README version to 2.0.1 [skip ci] ([4ad3176](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/commit/4ad317620fc95b0b8ac85103e4b3bb850b661c94))
+
+### 🔧 Misc
+
+* update api-only-transcriberj-microcks dependencies ([#147](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/147)) ([bb9a75e](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/commit/bb9a75e09b0a3b11ac665ca94dc625b02e372e65)), references [#147](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/147)
+
 ## [2.0.1](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/compare/api-only-transcriberj-microcks-v2.0.0...api-only-transcriberj-microcks-v2.0.1) (2026-12-03)
 
 
