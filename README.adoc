@@ -4,6 +4,14 @@
 :icons: font
 :source-highlighter: rouge
 
+[NOTE]
+.About this documentation
+====
+This documentation was partially authored by Claude, an AI assistant.
+Documentation is part of the product, and is held to the same standard as the code it describes.
+If something here seems wrong, please file a bug report: link:https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/new[open an issue in this repository ↗].
+====
+
 Repository with useful and usable software components used in the _Software Engineering Done Right_ book.
 
 == Repository layout
@@ -58,7 +66,7 @@ Run `./gradlew` from *within* a project's directory, not from the repository roo
 |`examples/api-only-transcriberj/hand-written-contract-tests/`
 |Runnable example of contract tests written by hand on the classes the API-Only TranscriberJ generates, where the generator cannot write a request body.
 
-|`examples/microcks/async-minion-cold-consumer-timeout/`
+|`examples/api-only-transcriberj/async-minion-cold-consumer-timeout/`
 |Self-contained reproduction of a Microcks async minion issue: the first AsyncAPI test a freshly started minion runs can report "no message received" although its Kafka consumer received the message. Expected to fail while the issue exists.
 
 |https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-API/tree/main/examples/transcriberj/generated-contract-tests[`examples/transcriberj/generated-contract-tests/`], in the API repository

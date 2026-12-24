@@ -2,6 +2,14 @@
 :toc: left
 :icons: font
 
+[NOTE]
+.About this documentation
+====
+This documentation was partially authored by Claude, an AI assistant.
+Documentation is part of the product, and is held to the same standard as the code it describes.
+If something here seems wrong, please file a bug report: link:https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/new[open an issue in this repository ↗].
+====
+
 This project reproduces an issue in the Microcks async minion, reported as https://github.com/microcks/microcks/issues/2351[microcks/microcks issue #2351 ↗].
 The first AsyncAPI test a freshly started minion runs can report `Timeout: no message received` even though the message is on the topic and the minion's Kafka consumer received it.
 Every later test on the same minion passes.
@@ -20,7 +28,7 @@ It needs Java 21 or newer and Docker; the Gradle wrapper downloads everything el
 `-PminionCpus` limits the CPU of the async minion container only, which makes its cold start slower.
 On an Apple M4 Pro laptop, with 8 CPUs for Docker, 0.5 and 0.25 CPU still passed, and 0.15 CPU failed the first test in 3 runs out of 3.
 On CI runners the issue occurs without any limit: the minion's first test takes longer there.
-In this repository, the workflow `.github/workflows/example-microcks-async-minion-cold-consumer-timeout.yml` runs the example on a GitHub-hosted runner when started by hand, a given number of times, optionally with a CPU limit.
+In this repository, the workflow `.github/workflows/example-api-only-transcriberj-async-minion-cold-consumer-timeout.yml` runs the example on a GitHub-hosted runner when started by hand, a given number of times, optionally with a CPU limit.
 
 == What it does
 
