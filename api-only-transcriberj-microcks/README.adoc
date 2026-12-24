@@ -4,6 +4,14 @@
 :icons: font
 :source-highlighter: rouge
 
+[NOTE]
+.About this documentation
+====
+This documentation was partially authored by Claude, an AI assistant.
+Documentation is part of the product, and is held to the same standard as the code it describes.
+If something here seems wrong, please file a bug report: link:https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/new[open an issue in this repository ↗].
+====
+
 The Microcks emitter of the https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-API/tree/main/api-only-transcriberj[API-Only TranscriberJ ↗]: for every `send` operation of an API contract's AsyncAPI document, a generated JUnit 5 test that checks what an application actually publishes against a Microcks-imported copy of the contract.
 
 // tag::root[]
@@ -60,8 +68,14 @@ It publishes once, and asserts on Microcks' verdict on that one message: see `re
 |`void <operationId>(String suffixedChannel)`, one per `send` operation, abstract
 |What a generator cannot know: how the application publishes that operation's message, on the suffixed channel it is given, exactly as production code would. It must not return before the message has been sent -- flush a buffering producer. The project implements one of these per operation.
 
-|`void wireBroker(MicrocksContainersEnsemble ensemble)`, abstract
+|`Optional<String> microcksEndpoint()`
+|The HTTP endpoint of a Microcks that is already running, with its async minion, for the tests to use instead of an ensemble of their own.
+Empty by default: the harness then starts a Microcks ensemble, and `wireBroker` wires the broker to it.
+See <<running-microcks,Using a Microcks that is already running §>>.
+
+|`void wireBroker(MicrocksContainersEnsemble ensemble)`
 |Start the application's message broker on `ensemble.getNetwork()`, and connect the ensemble to it, before the ensemble starts. Which broker, and so which Testcontainers module wires it, is the project's own choice.
+Called only when the harness starts its own ensemble; its default fails, saying to override it or `microcksEndpoint()`.
 
 |`Path contractFile()`, abstract
 |Where the build put the fetched AsyncAPI document, for Microcks to import. The emitter cannot know this: it depends on the project's own build layout.
@@ -87,19 +101,22 @@ Microcks reports only after listening for all of `testTimeout()`, and its async 
 A test that still has no verdict then fails, saying that Microcks had not finished rather than that the message does not conform.
 
 |`Duration readinessTimeout()`
-|How long the ensemble's start lets the async minion take to become ready for a test, before any operation's test runs.
+|How long the harness's start lets the async minion take to become ready for a test, before any operation's test runs.
 Two minutes by default.
 See <<first-test,The async minion's first test §>>.
 
 |`String microcksImage()`
 |The Microcks image the ensemble runs: `MICROCKS_IMAGE`, the one this emitter was tested with, unless the project overrides it. See <<other-image,Using another Microcks image §>>.
+Not used with a running Microcks, which runs the image it was started with.
 
 |`SERVICE_NAME`, `MICROCKS_IMAGE`
 |The AsyncAPI document's own `info.title` and the Microcks image this emitter was tested with, read at runtime from a properties resource this emitter generates (`META-INF/apionly/microcks/<contract>.properties`). It is regenerated on every build, so it is not a place to configure anything: the service name follows the contract's title, and the image is the one this emitter was tested with.
 |===
 
-The interface runs with `@TestInstance(Lifecycle.PER_CLASS)`: one Microcks ensemble for every test it declares, not one per test, so `wireBroker` and `contractFile` run once, before any operation's test, and stop once after the last.
-Once the ensemble has started and imported the contract, it waits until the async minion is ready for a test: see <<first-test,The async minion's first test §>>.
+The interface runs with `@TestInstance(Lifecycle.PER_CLASS)`: one Microcks for every test it declares, not one per test, so `microcksEndpoint`, `wireBroker` and `contractFile` run once, before any operation's test, and an ensemble the harness started stops once after the last.
+Once Microcks is ready and has imported the contract, the harness waits until the async minion is ready for a test: see <<first-test,The async minion's first test §>>.
+
+By default the harness starts that Microcks itself, as a Testcontainers ensemble, and the project wires its broker to it:
 
 [source,java]
 ----
@@ -143,6 +160,84 @@ For Kafka, `endpoint` adds Microcks' `startOffset=0` option.
 Microcks' Kafka consumer otherwise starts at the latest offset, which is fixed only once Kafka assigns it its partition, and a consumer the async minion creates while it is still cold can be assigned its partition after the test has published.
 Every test publishes to a topic of its own, suffixed for isolation, so offset 0 is that test's message and nothing else.
 
+[#running-microcks]
+== Using a Microcks that is already running
+
+A project whose tests already run their environment as a Docker Compose stack can run Microcks and its async minion as services of that stack, beside the broker the application uses, and point the harness at it.
+The harness then starts no ensemble, and the project starts no second broker for it.
+
+The stack must provide:
+
+* Microcks, `quay.io/microcks/microcks-uber`, with its HTTP port reachable from the tests;
+* its async minion, `quay.io/microcks/microcks-uber-async-minion`, which Microcks finds through `ASYNC_MINION_URL`;
+* a broker that the async minion reaches at the address `endpoint` gives, and the application at its own.
+
+Wired as `MicrocksContainersEnsemble` wires them, for Kafka:
+
+[source,yaml]
+----
+services:
+  kafka:
+    image: apache/kafka:3.9.0
+    ports: ["19092:19092"]
+    environment:
+      # INTERNAL (kafka:9092) for the async minion, EXTERNAL (localhost:19092) for the tests
+      KAFKA_LISTENERS: INTERNAL://:9092,EXTERNAL://:19092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:9092,EXTERNAL://localhost:19092
+      # ... the rest of a single-node KRaft broker
+  microcks:
+    image: quay.io/microcks/microcks-uber:1.15.0
+    ports: ["18080:8080"]
+    environment:
+      TEST_CALLBACK_URL: http://microcks:8080
+      ASYNC_MINION_URL: http://microcks-async-minion:8081
+  microcks-async-minion:
+    image: quay.io/microcks/microcks-uber-async-minion:1.15.0
+    restart: on-failure
+    depends_on: [microcks, kafka]
+    environment:
+      MICROCKS_HOST_PORT: microcks:8080
+      ASYNC_PROTOCOLS: ",KAFKA"
+      KAFKA_BOOTSTRAP_SERVER: kafka:9092
+----
+
+The implementing class then names Microcks' endpoint instead of wiring a broker, and writes no `wireBroker`:
+
+[source,java]
+----
+class UserAccountAsyncConformanceTest implements AsyncConformanceHarness {
+
+    @Override
+    public Optional<String> microcksEndpoint() {
+        return Optional.of("http://localhost:18080");   // Microcks' port, as the stack publishes it
+    }
+
+    @Override
+    public Path contractFile() {
+        return Path.of("build/api-spec/user-account/asyncapi.yaml");
+    }
+
+    @Override
+    public String endpoint(String suffixedChannel) {
+        return "kafka://kafka:9092/" + suffixedChannel + "?startOffset=0";   // as the async minion reaches Kafka
+    }
+
+    @Override
+    public void publishRegistrationInitiated(String suffixedChannel) {
+        auditEventPublisher.publish(suffixedChannel, someRegistrationInitiatedEvent());   // to localhost:19092
+    }
+
+    // one such method per send operation ...
+}
+----
+
+Before the first test the harness imports the contract into that Microcks and waits until its async minion is ready, as it does for an ensemble of its own; after the last test it leaves the stack running.
+The stack is the project's to start and stop, and it must be up before the harness's `@BeforeAll` runs.
+A `@BeforeAll` of the implementing class runs after the harness's, so start the stack earlier: in a static initializer, for instance with Testcontainers' `ComposeContainer`, or in `microcksEndpoint()` itself, which the harness calls first; `microcksEndpoint()` then returns the port the container maps.
+Microcks accepts the same contract imported again, so a stack can outlive one test run.
+
+`microcksImage()` and its warning do not apply: the stack runs the Microcks image it was started with, and the advice of <<other-image,Using another Microcks image §>> applies to that choice instead.
+
 [#first-test]
 == The async minion's first test
 
@@ -155,7 +250,7 @@ On a warm minion, creating and disconnecting the client take milliseconds.
 On its first test, with its client still cold, they can take longer than that second, and the minion then discards the message it received.
 A longer `testTimeout()` does not help: it lengthens the minion's limit and the consumption alike.
 
-The generated harness therefore runs that first test itself, when the ensemble has started and imported the contract, before any operation's test:
+The generated harness therefore runs that first test itself, when Microcks is ready and has imported the contract, before any operation's test:
 
 . it asks Microcks to test the contract's first `send` operation on a channel of its own;
 . after `subscriptionDelay()`, it publishes through that operation's hook, as the operation's own test does;
@@ -219,5 +314,6 @@ cd api-only-transcriberj-microcks
 The tests run the TranscriberJ over a copy of the reference implementation's user-account contract with this emitter, and compile what comes out against `microcks-testcontainers`.
 They do not start a real Microcks ensemble or a real broker: that is exercised where a project actually implements the harness's hooks.
 How a test waits for Microcks' verdict is tested against a stand-in for Microcks' REST API, an HTTP server that answers with a result still in progress before it answers with a final one.
+Using a Microcks that is already running is tested against another such stand-in, which accepts the contract, lists its service and passes every test: the harness's whole start, readiness check and one operation's test run through it, and no ensemble is started.
 `check` gates on 90% instruction coverage and on Javadoc without warnings.
 // end::root[]

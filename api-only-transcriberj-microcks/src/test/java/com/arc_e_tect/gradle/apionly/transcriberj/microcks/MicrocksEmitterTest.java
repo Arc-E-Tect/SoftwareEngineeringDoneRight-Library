@@ -330,6 +330,163 @@ class MicrocksEmitterTest {
     }
 
     @Test
+    void byDefaultTheHarnessStartsItsOwnEnsembleAndAForgottenBrokerSaysWhatToOverride() throws Exception {
+        ClassLoader loader = userAccount();
+        Class<?> harness = Class.forName(PACKAGE + ".microcks.AsyncConformanceHarness", true, loader);
+        Class<?> ensemble = Class.forName("io.github.microcks.testcontainers.MicrocksContainersEnsemble", true, loader);
+        Object defaults = java.lang.reflect.Proxy.newProxyInstance(loader, new Class<?>[]{harness},
+                (proxy, method, args) -> java.lang.reflect.InvocationHandler.invokeDefault(proxy, method, args));
+
+        assertThat(harness.getMethod("microcksEndpoint").invoke(defaults)).isEqualTo(java.util.Optional.empty());
+
+        // Only an ensemble the harness starts needs a broker wired to it, so wireBroker has a
+        // default; when the harness does start one, the default says what was left out.
+        Method wireBroker = harness.getMethod("wireBroker", ensemble);
+        assertThat(wireBroker.isDefault()).isTrue();
+        assertThatThrownBy(() -> {
+            try {
+                wireBroker.invoke(defaults, (Object) null);
+            } catch (InvocationTargetException e) {
+                throw e.getCause();
+            }
+        }).isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("wireBroker(MicrocksContainersEnsemble)")
+                .hasMessageContaining("microcksEndpoint()");
+
+        String start = member(harnessSource(), "default void startMicrocksEnsemble()");
+        assertThat(start.indexOf("microcksEndpoint()")).isPositive()
+                .isLessThan(start.indexOf("new MicrocksContainersEnsemble("));
+        assertThat(start.indexOf("new MicrocksContainersEnsemble(")).isLessThan(start.indexOf("wireBroker(ensemble);"));
+    }
+
+    @Test
+    void aRunningMicrocksIsUsedThroughItsEndpointAndNoEnsembleIsStarted() throws Exception {
+        ClassLoader loader = userAccount();
+        Class<?> harness = Class.forName(PACKAGE + ".microcks.AsyncConformanceHarness", true, loader);
+        Path contract = Path.of(getClass().getResource("/contracts/user-account/asyncapi.yaml").toURI());
+        List<String> published = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+        try (RunningMicrocks microcks = RunningMicrocks.start("IFF Async API", "1.0.0")) {
+            Object test = java.lang.reflect.Proxy.newProxyInstance(loader, new Class<?>[]{harness},
+                    (proxy, method, args) -> switch (method.getName()) {
+                        case "microcksEndpoint" -> java.util.Optional.of(microcks.endpoint());
+                        case "contractFile" -> contract;
+                        case "endpoint" -> "kafka://kafka:9092/" + args[0] + "?startOffset=0";
+                        case "subscriptionDelay" -> Duration.ZERO;
+                        case "wireBroker" -> throw new AssertionError("wireBroker was called");
+                        default -> {
+                            if (method.isDefault()) {
+                                yield java.lang.reflect.InvocationHandler.invokeDefault(proxy, method, args);
+                            }
+                            // An operation's hook: the application would publish here.
+                            published.add(method.getName() + " " + args[0]);
+                            yield null;
+                        }
+                    });
+
+            invoke(harness.getMethod("startMicrocksEnsemble"), test);
+            assertThat(((java.util.concurrent.atomic.AtomicReference<?>) harness.getField("ENSEMBLE").get(null)).get())
+                    .isNull();
+            assertThat(microcks.uploads()).singleElement().asString().contains("filename=\"asyncapi.yaml\"");
+            // The readiness check ran its test through the first operation, on a channel of its own.
+            assertThat(microcks.testsStarted()).singleElement().asString()
+                    .contains("\"serviceId\":\"IFF Async API:1.0.0\"", "-readiness-");
+            assertThat(published).singleElement().asString().startsWith("publishRegistrationInitiated ");
+
+            invoke(harness.getMethod("publishRegistrationInitiated_conformsToContract"), test);
+            assertThat(microcks.testsStarted()).hasSize(2);
+            assertThat(microcks.testsStarted().get(1)).contains("\"SEND publishRegistrationInitiated\"")
+                    .doesNotContain("-readiness-");
+            assertThat(published).hasSize(2);
+
+            invoke(harness.getMethod("stopMicrocksEnsemble"), test);
+        }
+    }
+
+    /** Invokes {@code method} on {@code target}, rethrowing what the method itself threw. */
+    private static Object invoke(Method method, Object target, Object... args) throws Exception {
+        try {
+            return method.invoke(target, args);
+        } catch (InvocationTargetException e) {
+            if (e.getCause() instanceof Error error) throw error;
+            throw (Exception) e.getCause();
+        }
+    }
+
+    /**
+     * A stand-in for the part of Microcks' REST API the harness uses when it is given a running
+     * Microcks: it accepts the contract, lists the one service imported, and passes every test,
+     * each with one received message, recording what it was sent.
+     */
+    private record RunningMicrocks(HttpServer server, List<String> uploads, List<String> testsStarted)
+            implements AutoCloseable {
+
+        static RunningMicrocks start(String serviceName, String serviceVersion) throws java.io.IOException {
+            HttpServer server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+            List<String> uploads = new java.util.concurrent.CopyOnWriteArrayList<>();
+            List<String> testsStarted = new java.util.concurrent.CopyOnWriteArrayList<>();
+            server.createContext("/api/artifact/upload", exchange -> {
+                uploads.add(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+                answer(exchange, 201, "imported");
+            });
+            server.createContext("/api/services", exchange -> answer(exchange, 200, """
+                    [{"id": "s1", "name": "%s", "version": "%s"}]""".formatted(serviceName, serviceVersion)));
+            server.createContext("/api/tests", exchange -> {
+                String path = exchange.getRequestURI().getPath();
+                if (exchange.getRequestMethod().equals("POST") && path.equals("/api/tests")) {
+                    testsStarted.add(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+                    answer(exchange, 201, result("t" + testsStarted.size(), true));
+                } else if (path.contains("/events/")) {
+                    answer(exchange, 200, "[{\"eventMessage\": {\"id\": \"e1\"}}]");
+                } else {
+                    answer(exchange, 200, result(path.substring("/api/tests/".length()), false));
+                }
+            });
+            server.start();
+            return new RunningMicrocks(server, uploads, testsStarted);
+        }
+
+        private static String result(String id, boolean inProgress) {
+            return """
+                    {"id": "%s", "testNumber": 1, "inProgress": %s, "success": %s,
+                     "testedEndpoint": "kafka://kafka:9092/x", "testCaseResults": []}"""
+                    .formatted(id, inProgress, !inProgress);
+        }
+
+        private static void answer(com.sun.net.httpserver.HttpExchange exchange, int status, String body)
+                throws java.io.IOException {
+            byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().add("Content-Type", "application/json");
+            exchange.sendResponseHeaders(status, bytes.length);
+            try (var out = exchange.getResponseBody()) {
+                out.write(bytes);
+            }
+        }
+
+        String endpoint() {
+            return "http://" + server.getAddress().getHostString() + ":" + server.getAddress().getPort();
+        }
+
+        @Override
+        public void close() {
+            server.stop(0);
+        }
+    }
+
+    @Test
+    void theHarnessDocumentsBothWaysOfGettingItsMicrocks() throws Exception {
+        userAccount();
+        String source = harnessSource();
+        String overview = source.substring(source.indexOf("/**\n * Checks that what this application publishes"),
+                source.indexOf("public interface AsyncConformanceHarness"));
+        assertThat(overview).contains("{@link #microcksEndpoint()}", "already running",
+                "{@link #wireBroker(MicrocksContainersEnsemble)}");
+        String image = source.substring(source.lastIndexOf("/**", source.indexOf("default String microcksImage()")),
+                source.indexOf("default String microcksImage()"));
+        assertThat(image).contains("not used when {@link #microcksEndpoint()} names a running Microcks");
+    }
+
+    @Test
     void theEnsembleWaitsUntilTheAsyncMinionIsReadyBeforeAnyOperationsTestRuns() throws Exception {
         ClassLoader loader = userAccount();
         String start = member(harnessSource(), "default void startMicrocksEnsemble()");
@@ -352,7 +509,7 @@ class MicrocksEmitterTest {
                 "PublishRegistrationInitiatedOperation.CHANNEL_ADDRESS + \"-readiness-\"",
                 "publishRegistrationInitiated(suffixedChannel);");
         // As an operation's test does: listen, wait, publish once, then wait for Microcks' verdict.
-        assertThat(readiness.indexOf("testEndpointAsync(request)")).isPositive()
+        assertThat(readiness.indexOf("testEndpointAsync(microcks(), request)")).isPositive()
                 .isLessThan(readiness.indexOf("subscriptionDelay()"));
         assertThat(readiness.indexOf("subscriptionDelay()"))
                 .isLessThan(readiness.indexOf("publishRegistrationInitiated(suffixedChannel);"));
@@ -360,7 +517,7 @@ class MicrocksEmitterTest {
                 .isLessThan(readiness.indexOf("verdict(future, resultTimeout(),"));
         // Ready once Microcks received a message, whether or not it conforms; otherwise again,
         // on a fresh channel, until readinessTimeout() has passed.
-        assertThat(readiness).contains(".getEventMessagesForTestCase(result, operation).size()",
+        assertThat(readiness).contains(".getEventMessagesForTestCase(microcks(), result, operation).size()",
                         "if (received > 0) return;", "readinessTimeout().toNanos()",
                         "throw new IllegalStateException(\"The async minion was not ready for a test within \"")
                 .doesNotContain("isSuccess()");

@@ -79,6 +79,7 @@ final class Sources {
                 package %1$s;
 
                 %2$s\
+                import io.github.microcks.testcontainers.MicrocksContainer;
                 import io.github.microcks.testcontainers.MicrocksContainersEnsemble;
                 import io.github.microcks.testcontainers.MicrocksException;
                 import io.github.microcks.testcontainers.model.ServiceRef;
@@ -105,6 +106,7 @@ final class Sources {
                 import java.time.Duration;
                 import java.util.ArrayList;
                 import java.util.List;
+                import java.util.Optional;
                 import java.util.Properties;
                 import java.util.UUID;
                 import java.util.concurrent.CompletableFuture;
@@ -116,17 +118,27 @@ final class Sources {
                  * operations of contract %3$s.
                  *
                  * <p><b>What is generated:</b> one {@code @Test} per operation, below, and the
-                 * Microcks ensemble's lifecycle, which waits until the async minion is ready for a
-                 * test before any operation's test runs (see {@link #readinessTimeout()}).
+                 * lifecycle of the Microcks they run against, which waits until the async minion is
+                 * ready for a test before any operation's test runs (see {@link #readinessTimeout()}).
                  * {@link #SERVICE_NAME} and {@link #MICROCKS_IMAGE} are read from a properties
                  * resource this emitter generates with it. It is
                  * regenerated on every build, so it is not a place to configure anything.
                  *
+                 * <p><b>Where Microcks runs:</b> by default the harness starts a Microcks ensemble
+                 * of its own, with the async feature, and stops it after the last test; the
+                 * implementing class then wires its broker to it in
+                 * {@link #wireBroker(MicrocksContainersEnsemble)}. A Microcks that is already
+                 * running, with its async minion, for example as services of a Docker Compose stack,
+                 * is used instead when {@link #microcksEndpoint()} names its HTTP endpoint: the
+                 * harness then starts and stops nothing, and imports the contract into that Microcks.
+                 *
                  * <p><b>What the implementing class must supply:</b>
                  * <ul>
-                 * <li>{@link #wireBroker(MicrocksContainersEnsemble)}: start this application's
-                 * message broker on {@code ensemble.getNetwork()}, and connect the ensemble to it,
-                 * before the ensemble starts.
+                 * <li>either {@link #wireBroker(MicrocksContainersEnsemble)}: start this
+                 * application's message broker on {@code ensemble.getNetwork()}, and connect the
+                 * ensemble to it, before the ensemble starts; or {@link #microcksEndpoint()}: the
+                 * HTTP endpoint of a Microcks that is already running, with its async minion and a
+                 * broker that it and the application both reach.
                  * <li>{@link #contractFile()}: where the build put the fetched AsyncAPI document,
                  * for Microcks to import. The emitter cannot know this: it depends on the
                  * project's own build layout.
@@ -141,9 +153,9 @@ final class Sources {
                  * </ul>
                  *
                  * <p>The implementing class runs with {@link TestInstance.Lifecycle#PER_CLASS}:
-                 * one Microcks ensemble for every test this interface declares, not one per test,
-                 * so {@link #wireBroker} and {@link #contractFile} run once, before any
-                 * operation's test.
+                 * one Microcks for every test this interface declares, not one per test, so
+                 * {@link #microcksEndpoint}, {@link #wireBroker} and {@link #contractFile} run once,
+                 * before any operation's test.
                  */
                 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
                 public interface AsyncConformanceHarness {
@@ -164,15 +176,23 @@ final class Sources {
                      */
                     String MICROCKS_IMAGE = CONTRACT.getProperty("microcks.image");
 
-                    /** Where the ensemble {@link #startMicrocksEnsemble()} started is kept. */
+                    /**
+                     * Where the ensemble {@link #startMicrocksEnsemble()} started is kept; it stays
+                     * empty when {@link #microcksEndpoint()} names a running Microcks.
+                     */
                     AtomicReference<MicrocksContainersEnsemble> ENSEMBLE = new AtomicReference<>();
+
+                    /** The HTTP endpoint of the Microcks {@link #startMicrocksEnsemble()} made ready. */
+                    AtomicReference<String> MICROCKS_ENDPOINT = new AtomicReference<>();
 
                     /** The Microcks service id {@link #startMicrocksEnsemble()} resolved. */
                     AtomicReference<String> SERVICE_ID = new AtomicReference<>();
 
                     /**
-                     * Starts the Microcks ensemble, wired to this application's broker by
-                     * {@link #wireBroker(MicrocksContainersEnsemble)}, and imports the contract
+                     * Makes Microcks ready for the tests: uses the running Microcks
+                     * {@link #microcksEndpoint()} names, or otherwise starts a Microcks ensemble,
+                     * wired to this application's broker by
+                     * {@link #wireBroker(MicrocksContainersEnsemble)}; then imports the contract
                      * {@link #contractFile()} names, and waits until the async minion is ready for a
                      * test (see {@link #readinessTimeout()}). Runs once for every test this interface
                      * declares.
@@ -182,29 +202,58 @@ final class Sources {
                      */
                     @BeforeAll
                     default void startMicrocksEnsemble() throws Exception {
-                        String image = microcksImage();
-                        warnIfNotTheTestedImage(image);
-                        MicrocksContainersEnsemble ensemble =
-                                new MicrocksContainersEnsemble(Network.newNetwork(), image)
-                                        .withAsyncFeature();
-                        wireBroker(ensemble);
-                        ensemble.start();
+                        Optional<String> running = microcksEndpoint();
+                        String endpoint;
+                        if (running.isPresent()) {
+                            endpoint = running.get();
+                        } else {
+                            String image = microcksImage();
+                            warnIfNotTheTestedImage(image);
+                            MicrocksContainersEnsemble ensemble =
+                                    new MicrocksContainersEnsemble(Network.newNetwork(), image)
+                                            .withAsyncFeature();
+                            wireBroker(ensemble);
+                            ensemble.start();
+                            ENSEMBLE.set(ensemble);
+                            endpoint = ensemble.getMicrocksContainer().getHttpEndpoint();
+                        }
                         try {
-                            ensemble.getMicrocksContainer().importAsMainArtifact(contractFile().toFile());
+                            MicrocksContainer.importArtifact(endpoint, contractFile().toFile(), true);
                         } catch (MicrocksException e) {
                             throw new IllegalStateException(
-                                    "Could not import " + contractFile() + " into Microcks.", e);
+                                    "Could not import " + contractFile() + " into Microcks at " + endpoint + ".", e);
                         }
-                        ENSEMBLE.set(ensemble);
-                        SERVICE_ID.set(resolveServiceId(ensemble));
+                        MICROCKS_ENDPOINT.set(endpoint);
+                        SERVICE_ID.set(resolveServiceId(endpoint));
                         awaitAsyncMinionReadiness();
                     }
 
-                    /** Stops the Microcks ensemble {@link #startMicrocksEnsemble()} started. */
+                    /**
+                     * Stops the Microcks ensemble {@link #startMicrocksEnsemble()} started, if it
+                     * started one; a running Microcks {@link #microcksEndpoint()} named is left running.
+                     */
                     @AfterAll
                     default void stopMicrocksEnsemble() {
+                        MICROCKS_ENDPOINT.set(null);
                         MicrocksContainersEnsemble ensemble = ENSEMBLE.getAndSet(null);
                         if (ensemble != null) ensemble.stop();
+                    }
+
+                    /**
+                     * The HTTP endpoint of a Microcks that is already running, with its async
+                     * minion, for the tests to use instead of an ensemble of their own: for example
+                     * {@code "http://localhost:" + port}, for Microcks' port as a Docker Compose stack
+                     * publishes it. Empty by default: the harness then starts a Microcks ensemble, and
+                     * {@link #wireBroker(MicrocksContainersEnsemble)} wires the broker to it.
+                     *
+                     * <p>The running Microcks's async minion must reach the broker the application
+                     * publishes to, at the address {@link #endpoint(String)} gives. The harness imports
+                     * the contract into that Microcks, and leaves it running after the last test.
+                     *
+                     * @return the endpoint, such as {@code http://localhost:8080}, or empty
+                     */
+                    default Optional<String> microcksEndpoint() {
+                        return Optional.empty();
                     }
 
                     /**
@@ -212,9 +261,17 @@ final class Sources {
                      * ensemble to it, before {@code ensemble} is started. Attach the broker to
                      * {@code ensemble.getNetwork()} so the two can reach each other.
                      *
+                     * <p>Called only when the harness starts its own ensemble, that is when
+                     * {@link #microcksEndpoint()} is empty; an implementation that names a running
+                     * Microcks does not override it. Its default fails, saying so.
+                     *
                      * @param ensemble the ensemble, not started yet
                      */
-                    void wireBroker(MicrocksContainersEnsemble ensemble);
+                    default void wireBroker(MicrocksContainersEnsemble ensemble) {
+                        throw new IllegalStateException("The harness started a Microcks ensemble of its own,"
+                                + " so it needs a broker: override wireBroker(MicrocksContainersEnsemble) to"
+                                + " start it, or microcksEndpoint() to use a Microcks that is already running.");
+                    }
 
                     /**
                      * Where the fetched AsyncAPI document is, for Microcks to import. Typically a
@@ -326,6 +383,10 @@ final class Sources {
                      * behaves unexpectedly with another image, run it with the default before
                      * looking anywhere else.
                      *
+                     * <p>The image, and the warning about it, are
+                     * not used when {@link #microcksEndpoint()} names a running Microcks: that
+                     * Microcks runs whatever image it was started with.
+                     *
                      * @return the image name, with its tag
                      */
                     default String microcksImage() {
@@ -347,26 +408,26 @@ final class Sources {
                     private static String serviceId() {
                         String id = SERVICE_ID.get();
                         if (id == null) {
-                            throw new IllegalStateException("The Microcks ensemble has not started yet.");
+                            throw new IllegalStateException("Microcks is not ready yet.");
                         }
                         return id;
                     }
 
-                    /** The ensemble {@link #startMicrocksEnsemble()} started. */
-                    private static MicrocksContainersEnsemble ensemble() {
-                        MicrocksContainersEnsemble ensemble = ENSEMBLE.get();
-                        if (ensemble == null) {
-                            throw new IllegalStateException("The Microcks ensemble has not started yet.");
+                    /** The HTTP endpoint of the Microcks {@link #startMicrocksEnsemble()} made ready. */
+                    private static String microcks() {
+                        String endpoint = MICROCKS_ENDPOINT.get();
+                        if (endpoint == null) {
+                            throw new IllegalStateException("Microcks is not ready yet.");
                         }
-                        return ensemble;
+                        return endpoint;
                     }
 
                     /**
                      * The single Microcks service imported under {@link #SERVICE_NAME}, as
                      * {@code name:version}.
                      */
-                    private static String resolveServiceId(MicrocksContainersEnsemble ensemble) {
-                        List<ServiceRef> matches = ensemble.getMicrocksContainer().getServices().stream()
+                    private static String resolveServiceId(String microcksEndpoint) {
+                        List<ServiceRef> matches = MicrocksContainer.getServices(microcksEndpoint).stream()
                                 .filter(service -> SERVICE_NAME.equals(service.getName())).toList();
                         if (matches.size() != 1) {
                             throw new IllegalStateException("Expected exactly one Microcks service named '"
@@ -394,13 +455,13 @@ final class Sources {
                                     .timeout(testTimeout())
                                     .build();
                             CompletableFuture<TestResult> future =
-                                    ensemble().getMicrocksContainer().testEndpointAsync(request);
+                                    MicrocksContainer.testEndpointAsync(microcks(), request);
                             Thread.sleep(subscriptionDelay().toMillis());
                             %6$s(suffixedChannel);
                             TestResult result = verdict(future, resultTimeout(),
-                                    ensemble().getMicrocksContainer().getHttpEndpoint());
-                            int received = result.isInProgress() ? 0 : ensemble().getMicrocksContainer()
-                                    .getEventMessagesForTestCase(result, operation).size();
+                                    microcks());
+                            int received = result.isInProgress() ? 0
+                                    : MicrocksContainer.getEventMessagesForTestCase(microcks(), result, operation).size();
                             String attempt = "attempt " + (attempts.size() + 1) + " on " + suffixedChannel + ": "
                                     + (result.isInProgress() ? "Microcks had not finished"
                                     : "Microcks received " + received + " message(s)");
@@ -530,11 +591,11 @@ final class Sources {
                                 .timeout(testTimeout())
                                 .build();
                         CompletableFuture<TestResult> future =
-                                ensemble().getMicrocksContainer().testEndpointAsync(request);
+                                MicrocksContainer.testEndpointAsync(microcks(), request);
                         Thread.sleep(subscriptionDelay().toMillis());
                         %1$s(suffixedChannel);
                         TestResult result = verdict(future, resultTimeout(),
-                                ensemble().getMicrocksContainer().getHttpEndpoint());
+                                microcks());
                         Assertions.assertTrue(result.isSuccess(), () -> diagnostics(result));
                     }
 
