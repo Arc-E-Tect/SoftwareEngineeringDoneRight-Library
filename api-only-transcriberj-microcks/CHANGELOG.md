@@ -1,3 +1,15 @@
+## [2.1.1](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/compare/api-only-transcriberj-microcks-v2.1.0...api-only-transcriberj-microcks-v2.1.1) (2026-12-24)
+
+### 📝 Documentation
+
+* **examples:** move the Microcks reproduction next to the TranscriberJ examples ([#159](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/159)) ([706d384](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/commit/706d38410daaa62de205c251d1243bbf395ce248)), references [#159](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/159) [#158](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/158) [microcks/microcks#2351](https://github.com/microcks/microcks/issues/2351)
+* **examples:** run the Microcks harness against a Microcks that is already running ([#160](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/160)) ([5a303df](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/commit/5a303df8de8b4030c59ace21f60407f6c6630810)), references [#160](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/160) [#157](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/157) [#158](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/158)
+* **api-only-transcriberj-microcks:** update README version to 2.1.0 [skip ci] ([8a4c42a](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/commit/8a4c42a53fefe948ae4f169fc0af72e57dfda14e))
+
+### 🔧 Misc
+
+* update api-only-transcriberj-microcks dependencies ([#162](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/162)) ([a53a548](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/commit/a53a5483e1c216676d4f7359352554cbb7a607a9)), references [#162](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/162)
+
 # [2.1.0](https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/compare/api-only-transcriberj-microcks-v2.0.1...api-only-transcriberj-microcks-v2.1.0) (2026-12-24)
 
 ### ✨ New and updated features
