@@ -66,6 +66,9 @@ Run `./gradlew` from *within* a project's directory, not from the repository roo
 |`examples/api-only-transcriberj/hand-written-contract-tests/`
 |Runnable example of contract tests written by hand on the classes the API-Only TranscriberJ generates, where the generator cannot write a request body.
 
+|`examples/api-only-transcriberj/microcks-running-microcks/`
+|Runnable example of the harness the API-Only TranscriberJ's Microcks emitter generates, run against the Microcks of the project's own Docker Compose stack instead of an ensemble the harness starts.
+
 |`examples/api-only-transcriberj/async-minion-cold-consumer-timeout/`
 |Self-contained reproduction of a Microcks async minion issue: the first AsyncAPI test a freshly started minion runs can report "no message received" although its Kafka consumer received the message. Expected to fail while the issue exists.
 

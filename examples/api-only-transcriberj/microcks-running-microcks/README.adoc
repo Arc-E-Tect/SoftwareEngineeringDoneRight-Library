@@ -1,0 +1,103 @@
+= Example: the Microcks harness against a Microcks that is already running
+:toc: left
+:toc-title: Contents
+:icons: font
+:source-highlighter: rouge
+
+[NOTE]
+.About this documentation
+====
+This documentation was partially authored by Claude, an AI assistant.
+Documentation is part of the product, and is held to the same standard as the code it describes.
+If something here seems wrong, please file a bug report: link:https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/issues/new[open an issue in this repository ↗].
+====
+
+A small, complete project whose tests run their environment as a Docker Compose stack, with Microcks and its async minion in it, and point the generated Microcks harness at that Microcks.
+
+The API-Only TranscriberJ generates `AsyncConformanceHarness` from the contract's AsyncAPI document, with the link:../../../api-only-transcriberj-microcks/README.adoc[Microcks emitter →].
+By default the harness starts a Microcks ensemble of its own, and the project wires its broker to it.
+This project overrides `microcksEndpoint()` instead, so the harness uses the Microcks of the stack, beside the Kafka broker the application publishes to, and starts nothing of its own.
+The emitter's README describes the option in full, in link:../../../api-only-transcriberj-microcks/README.adoc#running-microcks[Using a Microcks that is already running →].
+
+== What is in it
+
+[cols="2,3", options="header"]
+|===
+|File |What it is
+
+|`src/main/api/`
+|The `orders` contract: an OpenAPI document with one call, and an AsyncAPI document with one `send` operation, `publishOrderPlaced`, whose message has an example.
+The TranscriberJ needs the OpenAPI document; the harness is generated from the AsyncAPI one.
+
+|`build.gradle`
+|The Publisher builds the contract into `build/`, the Subscriber fetches it, and the TranscriberJ generates from it, with the Microcks emitter on `transcriberjEmitters`.
+
+|`compose.yaml`
+|The test environment: Kafka, Microcks and its async minion, wired as microcks-testcontainers' `MicrocksContainersEnsemble` wires them.
+
+|`src/main/java/com/example/orders/OrderEvents.java`
+|The application: it publishes an `OrderPlacedV1` event to Kafka.
+
+|`src/test/java/com/example/orders/OrderPlacedConformanceTest.java`
+|Implements the generated harness: it starts the stack, names its Microcks in `microcksEndpoint()`, and publishes through `OrderEvents` in the operation's hook.
+|===
+
+== Run it
+
+You need Java 21, Node.js (`^22.14.0`, `^24.10.0` or `>=26.0.0`), and Docker with Docker Compose.
+
+[source,console]
+----
+./gradlew test
+----
+
+The build installs the Publisher, builds and publishes the contract, generates the classes, and runs the test.
+The test starts the stack, the harness imports the contract into its Microcks and checks what `OrderEvents` publishes, and the stack stops when the test JVM exits.
+
+The stack publishes Kafka on port 19092 and Microcks on port 18080 of the host, so both must be free.
+
+[#stack]
+== The stack
+
+Kafka has two listeners, and each side uses its own:
+
+* the async minion reaches it on the Compose network, at `kafka:9092`, so the harness's `endpoint` names that address;
+* the test runs on the host, so `OrderEvents` publishes to `localhost:19092`.
+
+Microcks finds its async minion through `ASYNC_MINION_URL`, and the minion reports a test's result to Microcks at `TEST_CALLBACK_URL`, both on the Compose network.
+
+The async minion exits when Microcks is not up yet, and Compose starts it again until Microcks is: `restart: on-failure`.
+
+[#start-order]
+== Why the stack starts in a static initializer
+
+The harness's `@BeforeAll` imports the contract into Microcks, so the stack must be up before it runs.
+An implementing class's own `@BeforeAll` runs after the harness's, which is too late.
+
+`OrderPlacedConformanceTest` therefore starts the stack with Testcontainers' `ComposeContainer` when the class is loaded, in a static initializer, and waits until Kafka and Microcks have started.
+It does not wait for the async minion: its first container exits while Microcks is still starting, so a wait on that container's log never ends.
+The harness waits for the minion itself, before any operation's test: see link:../../../api-only-transcriberj-microcks/README.adoc#first-test[The async minion's first test →].
+
+A project whose stack runs already, started by its build or by hand, needs no `ComposeContainer` at all: `microcksEndpoint()` names Microcks' address, and nothing else changes.
+Microcks accepts the same contract imported again, so a stack can serve one test run after another.
+
+== What to look at
+
+`build/generated/sources/transcriberj/orders/microcks/com/example/contract/microcks/AsyncConformanceHarness.java`::
+The generated harness: `publishOrderPlaced_conformsToContract()`, the hook `publishOrderPlaced(String)`, and `microcksEndpoint()`, empty by default.
+
+`build/reports/tests/test/index.html`::
+The test, and its output: the harness logs each attempt of its readiness check, so a cold async minion shows as an attempt in which Microcks had not finished, followed by one in which it received the message.
+
+== Try it
+
+* In `OrderPlacedConformanceTest.publishOrderPlaced`, publish a quantity of `0`, and run the test again.
+It fails with Microcks' verdict on the message, which the contract's `minimum: 1` refuses:
++
+[source,text]
+----
+org.opentest4j.AssertionFailedError: SEND publishOrderPlaced: must have a minimum value of 1
+----
+* Start the stack yourself with `docker compose up -d`, and wait until `docker compose logs microcks` shows `Started MicrocksApplication`.
+Remove `STACK` and its static initializer from the test, and run it twice, with `./gradlew test --rerun`.
+Both runs use the same Microcks, and leave it running; `docker compose down` stops it.

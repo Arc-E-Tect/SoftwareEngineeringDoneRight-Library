@@ -1,0 +1,12 @@
+name: OrderPlacedV1
+title: Order placed
+summary: A customer placed an order.
+contentType: application/json
+payload:
+  $ref: ../schemas/OrderPlacedEventV1.yaml
+examples:
+  - name: OrderPlacedExample
+    summary: A customer ordered two items.
+    payload:
+      orderId: ORD-1042
+      quantity: 2

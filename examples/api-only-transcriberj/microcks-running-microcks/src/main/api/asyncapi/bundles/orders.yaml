@@ -1,0 +1,23 @@
+asyncapi: 3.1.0
+
+info:
+  title: Order events
+  version: 1.0.0
+  description: The events the orders service publishes.
+
+servers:
+  kafka:
+    $ref: ../servers/kafka.yaml
+
+channels:
+  orderPlacedV1:
+    $ref: ../channels/OrderPlacedV1.yaml
+
+operations:
+  publishOrderPlaced:
+    action: send
+    channel:
+      $ref: '#/channels/orderPlacedV1'
+    summary: Publish that a customer placed an order.
+    messages:
+      - $ref: '#/channels/orderPlacedV1/messages/orderPlaced'

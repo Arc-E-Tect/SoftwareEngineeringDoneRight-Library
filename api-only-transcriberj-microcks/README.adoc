@@ -236,6 +236,8 @@ The stack is the project's to start and stop, and it must be up before the harne
 A `@BeforeAll` of the implementing class runs after the harness's, so start the stack earlier: in a static initializer, for instance with Testcontainers' `ComposeContainer`, or in `microcksEndpoint()` itself, which the harness calls first; `microcksEndpoint()` then returns the port the container maps.
 Microcks accepts the same contract imported again, so a stack can outlive one test run.
 
+https://github.com/Arc-E-Tect/SoftwareEngineeringDoneRight-Library/tree/main/examples/api-only-transcriberj/microcks-running-microcks[The running-Microcks example in this repository ↗] does this with a Compose stack its test starts, and runs as it is.
+
 `microcksImage()` and its warning do not apply: the stack runs the Microcks image it was started with, and the advice of <<other-image,Using another Microcks image §>> applies to that choice instead.
 
 [#first-test]
