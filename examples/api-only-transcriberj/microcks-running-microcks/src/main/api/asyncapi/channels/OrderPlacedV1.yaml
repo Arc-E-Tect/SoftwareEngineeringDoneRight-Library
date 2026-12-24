@@ -1,0 +1,5 @@
+address: orders.placed.v1
+description: The orders customers placed, in the order they placed them.
+messages:
+  orderPlaced:
+    $ref: ../messages/OrderPlacedMessageV1.yaml

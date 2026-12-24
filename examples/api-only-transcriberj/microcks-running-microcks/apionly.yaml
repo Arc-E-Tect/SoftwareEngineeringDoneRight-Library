@@ -1,0 +1,42 @@
+schemaVersion: 1
+
+sources:
+  root: src/main/api
+  openapi: openapi
+  asyncapi: asyncapi
+
+defaults:
+  openapi:
+    lint: .redocly.yaml
+    outputName: openapi.yaml
+  asyncapi:
+    outputName: asyncapi.yaml
+
+build:
+  staging: build/api-only/staging
+  dist: build/api-only/dist
+
+reports:
+  lint: build/api-only/reports/lint
+
+# A message without an example cannot be turned into a contract test, so it is
+# an error here, not a warning.
+lint:
+  examples:
+    asyncapi: error
+
+toolchain:
+  redocly: "@redocly/cli@2.52.0"
+  asyncapi: "@asyncapi/cli@6.2.0"
+
+channels:
+  file:
+    directory: build/api-only/publish
+    clean: true
+
+targets:
+  orders:
+    openapi:
+      bundle: bundles/orders.yaml
+    asyncapi:
+      bundle: bundles/orders.yaml

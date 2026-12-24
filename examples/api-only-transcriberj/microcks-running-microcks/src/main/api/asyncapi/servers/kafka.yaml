@@ -1,0 +1,3 @@
+host: kafka:9092
+protocol: kafka
+description: The Kafka broker the orders service publishes to.

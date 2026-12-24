@@ -1,0 +1,97 @@
+plugins {
+    id 'java'
+    alias(libs.plugins.api.only.transcriberj)
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // The Microcks emitter generates AsyncConformanceHarness from the contract's AsyncAPI document.
+    transcriberjEmitters libs.api.only.transcriberj.microcks
+
+    // The application: it publishes the orders contract's events to Kafka.
+    implementation libs.kafka.clients
+
+    // The generated classes carry an annotation from the SEDR library.
+    testImplementation libs.sedr.library
+    testImplementation libs.microcks.testcontainers
+    testImplementation libs.testcontainers
+    testImplementation platform(libs.junit.bom)
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testRuntimeOnly libs.slf4j.simple
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+    // The test starts compose.yaml from the project directory.
+    inputs.file('compose.yaml').withPropertyName('stack')
+    testLogging {
+        events 'passed', 'failed'
+        exceptionFormat = 'full'
+    }
+}
+
+// ---------------------------------------------------------------------------
+// The contract. The Publisher builds it into build/, and the Subscriber, which
+// the TranscriberJ applies, fetches it from there.
+// ---------------------------------------------------------------------------
+
+def npm = System.getProperty('os.name').toLowerCase().contains('windows') ? 'npm.cmd' : 'npm'
+
+def installApiOnlyPublisher = tasks.register('installApiOnlyPublisher', Exec) {
+    group = 'api-only'
+    description = 'Installs the API-Only Publisher at the version package-lock.json pins.'
+    inputs.files('package.json', 'package-lock.json').withPropertyName('manifests')
+    outputs.file('node_modules/.package-lock.json').withPropertyName('installation')
+    commandLine npm, 'ci', '--no-audit', '--no-fund'
+}
+
+def buildApiContract = tasks.register('buildApiContract', Exec) {
+    group = 'api-only'
+    description = 'Bundles, stamps and lints the orders contract.'
+    dependsOn installApiOnlyPublisher
+    inputs.dir('src/main/api').withPropertyName('specification')
+    inputs.files('apionly.yaml', 'package-lock.json').withPropertyName('configuration')
+    outputs.dir('build/api-only/dist/orders').withPropertyName('bundle')
+    commandLine npm, 'run', '--silent', 'apionly', '--', 'build', '--target', 'orders'
+}
+
+def publishApiContract = tasks.register('publishApiContract', Exec) {
+    group = 'api-only'
+    description = 'Publishes the orders contract to the file channel in build/api-only/publish.'
+    dependsOn buildApiContract
+    inputs.dir('build/api-only/dist/orders').withPropertyName('bundle')
+    outputs.dir('build/api-only/publish/orders').withPropertyName('archive')
+    commandLine npm, 'run', '--silent', 'apionly', '--', 'publish', '--target', 'orders', '--channel', 'file'
+}
+
+apiOnlySubscriber {
+    channel {
+        type = 'file'
+        directory = file('build/api-only/publish').path
+    }
+    subscribe('orders')
+}
+
+tasks.named('fetchApiSpecOrders') { dependsOn publishApiContract }
+
+// ---------------------------------------------------------------------------
+// The generated classes, the Microcks harness among them.
+// ---------------------------------------------------------------------------
+
+apiOnlyTranscriberJ {
+    subscription('orders') {
+        basePackage = 'com.example.contract'
+        // The harness, into the test source set, which is the subscription's default.
+        emitter('microcks') {}
+    }
+}

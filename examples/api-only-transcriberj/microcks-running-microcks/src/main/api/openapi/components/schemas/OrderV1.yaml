@@ -1,0 +1,14 @@
+type: object
+description: An order a customer placed.
+additionalProperties: false
+required:
+  - orderId
+  - quantity
+properties:
+  orderId:
+    type: string
+    description: The order's identifier.
+  quantity:
+    type: integer
+    minimum: 1
+    description: How many items were ordered.
